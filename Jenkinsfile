@@ -30,11 +30,11 @@ pipeline    {
             steps{
                 echo 'deploying the Application ...'
                 echo "deploy version ${params.VERSION}"
-                withCredentials([
-                    usernamePassword(credentialsId: 'server-credentials', usernameVariable: USER, passwordVariable: PWD)
-                ]) {
-                    echo "Username:${USER} & Password:${PWD}"
-                }
+               withCredentials([
+                   usernamePassword(credentialsId: 'server-credentials', usernameVariable: 'USERNAME', passwordVariable: 'PWD')]) {
+                       echo "username is $USERNAME"
+                       echo "pass is $PWD"
+                   }
             }
         }
     }
