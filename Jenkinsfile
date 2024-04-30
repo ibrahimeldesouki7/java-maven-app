@@ -33,7 +33,7 @@ pipeline    {
                 withCredentials([
                     usernamePassword(credentialsId: 'server-credentials', usernameVariable: USER, passwordVariable: PWD)
                 ]) {
-                    sh "Username:${USER} & Password:${PWD}"
+                    echo "Username:${USER} & Password:${PWD}"
                 }
             }
         }
