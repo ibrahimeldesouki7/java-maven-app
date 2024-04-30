@@ -9,11 +9,6 @@ pipeline    {
     }
     stages {
         stage("build") {
-            when {
-                expression {
-                    BRANCH_NAME == 'jenkins-job'
-                }
-            }
             steps {
                 echo 'building the Application ...'
                 echo "building version ${NEW_VERSION}"
