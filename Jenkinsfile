@@ -1,7 +1,8 @@
+def gv
 pipeline    {
     agent any
     environment {
-        NEW_VERSION = '1.3.0'
+        NEW_VERSION = 'z.z.z'
     }
     parameters {
         choice(name: 'VERSION', choices: ['1.1.0', '1.2.0', '1.3.0'], description: '')
@@ -10,31 +11,25 @@ pipeline    {
     stages {
         stage("build") {
             steps {
-                echo 'building the Application ...'
-                echo "building version ${NEW_VERSION}"
+                script {
+                    gv.buildApp()
+                }
             }
         }
 
         stage("test") {
-            when {
-                expression {
-                    params.executeTests
-                }
-            }
             steps {
-                echo 'testing the Application ...'
+                script {
+                    gv.testApp()
+                }
             }
         }
 
         stage("deploy") {
             steps{
-                echo 'deploying the Application ...'
-                echo "deploy version ${params.VERSION}"
-               withCredentials([
-                   usernamePassword(credentialsId: 'server-credentials', usernameVariable: 'USERNAME', passwordVariable: 'PWD')]) {
-                       echo "username is $USERNAME"
-                       echo "pass is $PWD"
-                   }
+                script {
+                    gv.deployApp()
+                }
             }
         }
     }
