@@ -5,7 +5,8 @@ def buildApp() {
 
 def testApp() {
     while(params.executeTests) {
-        echo 'testing the Application ...'
+        echo 'testing the Application ...';
+        continue;
     }
 }
 
