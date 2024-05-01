@@ -1,44 +1,39 @@
-def gv
 pipeline    {
     agent any
-    tools {
-        maven 'Maven'
-    }
-    environment {
-            NEW_VERSION = 'z.z.z'
-    }
     stages {
-            stage("init") {
+        stage("test") {
                 steps {
                     script {
-                        gv = load "script.groovy"
+                        echo "Testing the Application ..."
+                        echo "Executing pipeline for branch $BRANCH_NAME"
                     }
                 }
-            }
+        }
 
-            stage("build jar") {
-                steps {
-                    script {
-                        gv.buildJar()
+        stage('build') {
+                when {
+                    expression {
+                        BRANCH_NAME == 'master'
                     }
                 }
-            }
+                steps {
+                    script {
+                        echo "Building the Application ..."
+                    }
+                }
+        }
 
-            stage("build image") {
-                steps {
-                    script {
-                        gv.buildImage()
+        stage("deploy") {
+                when {
+                    expression {
+                        BRANCH_NAME == 'master'
                     }
                 }
-            }
-
-            stage("deploy") {
-                steps {
-                    script {
-                        gv.deployApp()
-                    }
+            steps {
+                script {
+                    echo "Deploying the Application ..."
                 }
             }
+        }    
     }
 }
-
