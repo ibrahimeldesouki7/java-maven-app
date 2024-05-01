@@ -1,23 +1,20 @@
-def buildApp() {
-    echo 'building the Application ...'
-    echo "building version ${NEW_VERSION}"
+def buildJar() {
+    echo "building the Application ..."
+    sh "mvn package"
 }
 
-def testApp() {
-    while(params.executeTests) {
-        echo 'testing the Application ...';
-        break;
-    }
+def buildImage() {
+    echo "building the docker image ..."
+    withCredentials([
+        usernamePassword(credentialsId: 'docker-hub-repo', usernameVariable: 'USER', passwordVariable: 'PWD')]) {
+            sh 'docker build -t itotti10/demo-app:jma-2.0 .'
+            sh "echo $PASS | docker login -u $USER --password-stdin"
+            sh 'docker push itotti10/demo-app:jma-2.0'
+        }
 }
 
 def deployApp() {
-    echo 'deploying the Application ...'
-    echo "deploy version ${params.VERSION}"
-    withCredentials([
-            usernamePassword(credentialsId: 'server-credentials', usernameVariable: 'USERNAME', passwordVariable: 'PWD')]) {
-        echo "username is $USERNAME"
-        echo "pass is $PWD"
-    }
+    echo "deploying the Application ..."
 }
 
 return this
