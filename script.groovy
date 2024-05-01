@@ -4,7 +4,9 @@ def buildApp() {
 }
 
 def testApp() {
-    echo 'testing the Application ...'
+    when(params.executeTests) {
+        echo 'testing the Application ...'
+    }
 }
 
 def deployApp() {
