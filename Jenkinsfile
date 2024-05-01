@@ -23,7 +23,7 @@ pipeline    {
                     }
                 }
             }
-    
+
             stage("test") {
                 steps {
                     script {
@@ -40,11 +40,11 @@ pipeline    {
                     choice(name: 'ENV', choices: ['dev', 'staging', 'prod'], description: '')
                 }
             }
-        }
-        steps {
-            script {
-                gv.deployApp()
-                echo "Deploying to ${ENV}"
+            steps {
+                script {
+                    gv.deployApp()
+                    echo "Deploying to ${ENV}"
+                }
             }
         }
     }
