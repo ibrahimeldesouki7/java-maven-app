@@ -7,7 +7,7 @@ def buildImage() {
     withCredentials([
         usernamePassword(credentialsId: 'docker-hub-repo', usernameVariable: 'USER', passwordVariable: 'PWD')]) {
             sh "echo $PWD | docker login -u $USER --password-stdin"
-            sh 'docker push itotti10/demo-app:jma-2.0'
+            sh 'docker push itotti10/demo-app:jma-1.1'
         }
 }
 
