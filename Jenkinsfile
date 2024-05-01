@@ -1,33 +1,31 @@
-def gv
 pipeline    {
     agent any
+    tools {
+        maven 'Maven'
+    }
     environment {
             NEW_VERSION = 'z.z.z'
     }
-    parameters {
-        choice(name: 'VERSION', choices: ['1.1.0', '1.2.0', '1.3.0'], description: '')
-        booleanParam(name: 'executeTests', defaultValue: true, description: '')
-    }
     stages {
-            stage("init") {
+            stage("build jar") {
                 steps {
                     script {
-                        gv = load "script.groovy"
-                    }
-                }
-            }
-            stage("build") {
-                steps {
-                    script {
-                        gv.buildApp()
+                        echo "building the Application ..."
+                        sh "mvn package"
                     }
                 }
             }
 
-            stage("test") {
+            stage("build image") {
                 steps {
                     script {
-                        gv.testApp()
+                        echo "building the docker image ..."
+                        withCredentials([
+                            usernamePassword(credentialsId: 'docker-hub-repo', usernameVariable: 'USER', passwordVariable: 'PWD')]) {
+                                sh 'docker build -t itotti10/demo-app:jma-2.0 .'
+                                sh "echo $PASS | docker login -u $USER --password-stdin"
+                                sh 'docker push itotti10/demo-app:jma-2.0'
+                            }
                     }
                 }
             }
@@ -35,9 +33,7 @@ pipeline    {
         stage("deploy") {
             steps {
                 script {
-                    env.ENV = input message: "select the environment to deploy to", ok: "Done", parameters: [choice(name: 'ENV', choices: ['dev', 'staging', 'prod'], description: '')]
-                    gv.deployApp()
-                    echo "Deploying to ${ENV}"
+                    echo "deploying the Application ..."
                 }
             }
         }
