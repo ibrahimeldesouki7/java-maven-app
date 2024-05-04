@@ -25,7 +25,7 @@ pipeline    {
         stage("build image") {
                 steps {
                     script {
-                        buildImage 'itotti10/demo-app:jma-3.0'
+                        buildImage 'itotti10/demo-app:jma-4.0'
                     }
                 }
         }
