@@ -1,5 +1,5 @@
+#!/usr/bin/env groovy
 def deployApp() {
-    echo "deploying the App..."
+    echo 'deploy the App ...'
 }
-
 return this
