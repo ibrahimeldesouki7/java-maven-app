@@ -1,39 +1,40 @@
+#!/usr/bin/env groovy
+@library('jenkins-shared-library')
+
+def gv
 pipeline    {
     agent any
     stages {
-        stage("test") {
+        stage("init") {
                 steps {
                     script {
-                        echo "Testing the Application ..."
-                        echo "Executing pipeline for branch $BRANCH_NAME"
+                        gv = load "script.groovy"
+                    }
+                }
+
+        }
+        stage("build jar") {
+                steps {
+                    script {
+                        buildJar()
                     }
                 }
         }
 
-        stage('build') {
-                when {
-                    expression {
-                        BRANCH_NAME == 'master'
-                    }
-                }
+        stage('build image') {
                 steps {
                     script {
-                        echo "Building the Application ..."
+                        buildImage()
                     }
                 }
         }
 
         stage("deploy") {
-                when {
-                    expression {
-                        BRANCH_NAME == 'master'
+                steps {
+                    script {
+                        gv.deployApp()
                     }
                 }
-            steps {
-                script {
-                    echo "Deploying the Application ..."
-                }
-            }
         }    
     }
 }
