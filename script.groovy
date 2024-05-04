@@ -1,5 +1,5 @@
 def deployApp() {
-    echo "deploying the Application ..."
+    echo "deploying the App..."
 }
 
 return this
