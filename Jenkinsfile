@@ -1,5 +1,5 @@
 #!/usr/bin/env groovy
-@Library('jenkins-shared-library')
+@Library('jenkins-shared-library@master')
 
 def gv
 pipeline    {
