@@ -1,6 +1,6 @@
 #!/usr/bin/env groovy
 
-Library identifier: 'jenkins-shared-library@master', retriever:modernSCM(
+library identifier: 'jenkins-shared-library@master', retriever:modernSCM(
     [$class: 'GitSCMSource',
     remote: 'https://gitlab.com/group14822410/jenkins-shared-library.git',
     credentialsId: 'gitlab_credentials'
