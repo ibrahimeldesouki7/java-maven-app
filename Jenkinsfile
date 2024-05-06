@@ -12,11 +12,6 @@ pipeline    {
         }
 
         stage('build') {
-                when {
-                    expression {
-                        env.BRANCH_NAME == 'master'
-                    }
-                }
                 steps {
                     script {
                         echo "Building the Application ..."
@@ -25,11 +20,6 @@ pipeline    {
         }
 
         stage("deploy") {
-                when {
-                    expression {
-                        env.BRANCH_NAME == 'master'
-                    }
-                }
             steps {
                 script {
                     echo "Deploying the Application ..."
