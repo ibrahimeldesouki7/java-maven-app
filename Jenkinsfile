@@ -22,10 +22,12 @@ pipeline    {
                 }
         }
 
-        stage("build image") {
+        stage("build and push image") {
                 steps {
                     script {
-                        buildImage 'itotti10/demo-app:jma-4.0'
+                        buildImage 'itotti10/demo-app:jma-5.0'
+                        dockerLogin()
+                        dockerPush 'itotti10/demo-app:jma-5.0'
                     }
                 }
         }
