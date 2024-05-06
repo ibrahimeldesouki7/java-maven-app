@@ -6,7 +6,6 @@ pipeline    {
                     script {
                         echo "Testing the Application ..."
                         echo "Executing pipeline for current branch"
-                        echo "Testing the integration ..."
                     }
                 }
         }
