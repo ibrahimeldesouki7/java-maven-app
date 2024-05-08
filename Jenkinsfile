@@ -35,7 +35,7 @@ pipeline    {
                     echo "building the Docker image ..."
                     withCredentials([usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PWD', usernameVariable: 'USER')]) {
                         sh "docker build -t itotti10/demo-app:$IMAGE_NAME ."
-                        sh 'echo "$PWD" | docker login -u "$USER" --password-stdin'
+                        sh ('echo $PWD | docker login -u $USER --password-stdin')
                         sh "docker push itotti10/demo-app:$IMAGE_NAME"
                     }
                 }
