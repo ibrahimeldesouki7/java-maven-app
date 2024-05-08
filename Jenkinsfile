@@ -33,10 +33,10 @@ pipeline    {
             steps {
                 script {
                     echo "building the Docker image ..."
-                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PWD', usernameVariable: 'USER')]) {
-                        sh "docker build -t 'itotti10/demo-app:$IMAGE_NAME' ."
-                        sh "echo $PWD | docker login -u $USER --password-stdin"
-                        sh "docker push 'itotti10/demo-app:$IMAGE_NAME'"
+                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                        sh "docker build -t itotti10/demo-app:${IMAGE_NAME} ."
+                        sh "echo $PASS | docker login -u $USER --password-stdin"
+                        sh "docker push itotti10/demo-app:$IMAGE_NAME"
                     }
                 }
             }
@@ -59,7 +59,7 @@ pipeline    {
                         sh 'git status'
                         sh 'git branch'
                         sh 'git config --list'
-                        sh "git remote set-url origin git@gitlab.com:group14822410/java-maven-app.git"
+                        sh "git remote set-url origin https://$USER:$PASS@gitlab.com/group14822410/java-maven-app.git"
                         sh 'git add .'
                         sh 'git commit -m "ci: version bump"'
                         sh 'git push origin HEAD:jenkins-job'
