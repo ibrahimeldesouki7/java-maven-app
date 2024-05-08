@@ -58,7 +58,7 @@ pipeline    {
                     sh 'git config --global user.email "jenkins@example.com"'
                     sh 'git status'
                     sh 'git branch'
-                    sh 'git config --list
+                    sh 'git config --list'
                     sh "git remote set-url origin git@gitlab.com:group14822410/java-maven-app.git"
                     sh 'git add .'
                     sh 'git commit -m "ci: version bump"'
