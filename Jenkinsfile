@@ -1,18 +1,9 @@
 #!/usr/bin/env groovy
 
-library identifier: 'jenkins-shared-library@master', retriever:modernSCM(
-    [$class: 'GitSCMSource',
-    remote: 'https://gitlab.com/group14822410/jenkins-shared-library.git',
-    credentialsId: 'gitlab_credentials'
-    ]
-)
-
-def gv
-
 pipeline    {
     agent any
     stages {
-        stage("init") {
+        stage("test") {
                 steps {
                     script {
                         echo "Testing the Application ..."
@@ -25,9 +16,7 @@ pipeline    {
         stage('build') {
                 steps {
                     script {
-                        buildImage 'itotti10/demo-app:jma-6.0'
-                        dockerLogin()
-                        dockerPush 'itotti10/demo-app:jma-6.0'
+                        echo "building the Application ..."
                     }
                 }
         }
@@ -35,7 +24,10 @@ pipeline    {
         stage("deploy") {
             steps {
                 script {
-                    echo "Deploying the Application ..."
+                    def dockerCmd = 'docker run -p 3080:3080 -d itotti10/demo-app:0.0'
+                    sshagent(['ec2-server-key']) {
+                        sh "ssh -o StrictHostKeyChecking=no ec2-user@public-ip ${dockerCmd}"
+                    }
                 }
             }
         }    
