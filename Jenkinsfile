@@ -15,20 +15,14 @@ pipeline    {
         stage("init") {
                 steps {
                     script {
-                        gv = load "script.groovy"
+                        echo "Testing the Application ..."
+                        echo "Executing pipeline for current branch $BRANCH_NAME"
                     }
                 }
 
         }
-        stage("build jar") {
-                steps {
-                    script {
-                        buildJar()
-                    }
-                }
-        }
 
-        stage("build and push image") {
+        stage('build') {
                 steps {
                     script {
                         buildImage 'itotti10/demo-app:jma-6.0'
@@ -39,11 +33,11 @@ pipeline    {
         }
 
         stage("deploy") {
-                steps {
-                    script {
-                        gv.deployApp()
-                    }
+            steps {
+                script {
+                    echo "Deploying the Application ..."
                 }
+            }
         }    
     }
 }
