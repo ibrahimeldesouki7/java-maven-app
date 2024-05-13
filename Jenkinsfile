@@ -42,7 +42,7 @@ pipeline    {
                         echo 'deploying the Docker images to EC2 ...'
                         def dockerCmd = "docker run -p 8080:8080 -d ${IMAGE_NAME} "
                         sshagent(['ec2-server-key']) {
-                            sh "ssh -o StrictHostKeyChecking=no ec2-user@13.51.194.183 ${dockerCmd}"
+                            sh "ssh -o StrictHostKeyChecking=no ec2-user@13.60.80.176 ${dockerCmd}"
                         }
                     }
                 }
