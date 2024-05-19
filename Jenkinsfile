@@ -26,7 +26,7 @@ pipeline    {
                 script {
                     def dockerCmd = 'docker run -p 3080:3080 -d itotti10/demo-app:0.0'
                     sshagent(['ec2-server-key']) {
-                        sh "ssh -o StrictHostKeyChecking=no ec2-user@13.60.44.3 ${dockerCmd}"
+                        sh "ssh -o StrictHostKeyChecking=no ec2-user@51.20.9.129 ${dockerCmd}"
                     }
                 }
             }
