@@ -24,7 +24,7 @@ pipeline    {
         stage("deploy") {
             steps {
                 script {
-                    def dockerCmd = 'docker run -p 3080:3080 -d itotti10/demo-app:0.0'
+                    def dockerCmd = 'docker run -p 3080:3080 -d itotti10/demo-app:1.0.0-SNAPSHOT'
                     sshagent(['ec2-server-key']) {
                         sh "ssh -o StrictHostKeyChecking=no ec2-user@51.20.9.129 ${dockerCmd}"
                     }
