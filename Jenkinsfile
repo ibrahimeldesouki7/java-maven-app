@@ -11,7 +11,7 @@ pipeline    {
             steps {
                 script {
                     echo "incrementing the app version ..."
-                    sh 'mvn build-helper:parse-version versions:set \
+                    //sh 'mvn build-helper:parse-version versions:set \
                         -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.nextMinorVersion} versions:commit'
 
                     def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
@@ -25,7 +25,7 @@ pipeline    {
             steps {
                 script {
                     echo "Building the Application ..."
-                    sh 'mvn clean package'
+                    //sh 'mvn clean package'
                 }
             }
         }
@@ -34,7 +34,7 @@ pipeline    {
             steps {
                 script {
                     echo "building the Docker image ..."
-                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                    //withCredentials([usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
                         sh "docker build -t itotti10/demo-app:${IMAGE_NAME} ."
                         sh "echo $PASS | docker login -u $USER --password-stdin"
                         sh "docker push itotti10/demo-app:$IMAGE_NAME"
@@ -56,11 +56,11 @@ pipeline    {
                 script {
                     withCredentials([usernamePassword(credentialsId: 'gitlab_credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
                         sh 'git config --global user.email "jenkins@example.com"'
-			sh 'git config --global user.name "jenkins"'
-			sh 'git status'
-			sh 'git branch'
-			sh 'git config --list'
-			sh "git remote set-url origin https://$USER:$PASS@gitlab.com/group14822410/java-maven-app.git"
+			            sh 'git config --global user.name "jenkins"'
+			            sh 'git status'
+			            sh 'git branch'
+			            sh 'git config --list'
+			            sh "git remote set-url origin https://$USER:$PASS@gitlab.com/group14822410/java-maven-app.git"
                         sh 'git add .'
                         sh 'git commit -m "ci: version bump"'
                         sh 'git push -f origin HEAD:jenkins-job'
