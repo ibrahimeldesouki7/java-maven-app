@@ -10,4 +10,4 @@ services:
         ports:
           - 5432:5432
         environment:
-          POSTGRES_PASSWORD: Cisco123
+         POSTGRES_PASSWORD: Cisco123

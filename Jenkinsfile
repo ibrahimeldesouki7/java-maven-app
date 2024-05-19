@@ -44,29 +44,16 @@ pipeline {
         }
 
         stage("deploy") {
-            steps {
-                script {
-                    echo "Deploy the Docker image to EC2 ..."
-                }
-            }
-        }
-
-        stage("commit version update") {
-            steps {
-                script {
-                    withCredentials([usernamePassword(credentialsId: 'gitlab-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
-                        sh 'git config --global user.email "jenkins@example.com"'
-			            sh 'git config --global user.name "jenkins"'
-			            sh 'git status'
-			            sh 'git branch'
-			            sh 'git config --list'
-			            sh "git remote set-url origin https://$USER:$PASS@gitlab.com/group14822410/java-maven-app.git"
-                        sh 'git add .'
-                        sh 'git commit -m "ci: version bump"'
-                        sh 'git push -f origin HEAD:jenkins-job'
+                steps {
+                    script {
+                        echo 'deploying the Docker images to EC2 ...'
+                        def dockerComposeCmd = "docker-compose -f docker-compose.yaml up --detach"
+                        sshagent(['ec2-server-key']) {
+                            sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ec2-user@51.20.9.129:/home/ec2-user"
+                            sh "ssh -o StrictHostKeyChecking=no ec2-user@51.20.9.129 ${dockerComposeCmd}"
+                        }
                     }
                 }
-            }
-        }
+        }    
     }
 }
