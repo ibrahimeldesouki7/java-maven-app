@@ -29,9 +29,9 @@ pipeline {
             steps {
                 script {
                     echo "building the Docker image ..."
-                    buildImage(env.IMAGE_NAME)
-                    dockerLogin()
-                    dockerPush(env.IMAGE_NAME)
+                    //buildImage(env.IMAGE_NAME)
+                    //dockerLogin()
+                    //dockerPush(env.IMAGE_NAME)
                 }
             }
         }
