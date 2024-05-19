@@ -2,7 +2,7 @@
 
 library identifier: 'jenkins-shared-library@master', retriever:modernSCM(
     [$class: 'GitSCMSource',
-    remote: 'https://gitlab.com/group14822410/java-maven-app.git',
+    remote: 'https://gitlab.com/group14822410/jenkins-shared-library.git',
     credentialsId: 'gitlab-credentials'
     ]
 )
