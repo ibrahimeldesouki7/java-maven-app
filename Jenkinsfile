@@ -42,9 +42,9 @@ pipeline {
                         echo 'deploying the Docker images to EC2 ...'
                         def shellCmd = "bash ./server-cmds.sh"
                         sshagent(['ec2-server-key']) {
-                            sh "scp -o StrictHostKeyChecking=no server-cmds.sh ec2-user@51.20.9.129:/home/ec2-user"
-                            sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ec2-user@51.20.9.129:/home/ec2-user"
-                            sh "ssh -o StrictHostKeyChecking=no ec2-user@51.20.9.129 ${shellCmd}"
+                            sh "scp -o StrictHostKeyChecking=no server-cmds.sh ec2-user@13.60.85.163:/home/ec2-user"
+                            sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ec2-user@13.60.85.163:/home/ec2-user"
+                            sh "ssh -o StrictHostKeyChecking=no ec2-user@13.60.85.163 ${shellCmd}"
                         }
                     }
                 }
