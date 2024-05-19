@@ -1,7 +1,7 @@
 #!/usr/bin/env groovy
 
 
-pipeline    {
+pipeline {
     agent any
     tools {
         maven 'Maven'
@@ -34,10 +34,10 @@ pipeline    {
             steps {
                 script {
                     echo "building the Docker image ..."
-                    //withCredentials([usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
-                        sh "docker build -t itotti10/demo-app:${IMAGE_NAME} ."
-                        sh "echo $PASS | docker login -u $USER --password-stdin"
-                        sh "docker push itotti10/demo-app:$IMAGE_NAME"
+                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                        //sh "docker build -t itotti10/demo-app:${IMAGE_NAME} ."
+                        //sh "echo $PASS | docker login -u $USER --password-stdin"
+                        //sh "docker push itotti10/demo-app:$IMAGE_NAME"
                     }
                 }
             }
