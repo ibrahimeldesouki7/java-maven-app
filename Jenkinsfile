@@ -1,52 +1,71 @@
 #!/usr/bin/env groovy
 
-library identifier: 'jenkins-shared-library@master', retriever:modernSCM(
-    [$class: 'GitSCMSource',
-    remote: 'https://gitlab.com/group14822410/jenkins-shared-library.git',
-    credentialsId: 'gitlab_credentials'
-    ]
-)
-
 pipeline    {
     agent any
     tools {
         maven 'Maven'
     }
-    environment {
-        IMAGE_NAME = 'itotti10/demo-app:1.0.0-SNAPSHOT'
-    }
     stages {
-        stage("build jar") {
-                steps {
-                    script {
-                        echo 'building the Application Jar ...'
-                        buildJar()
-                    }
+        stage("increment version") {
+            steps {
+                script {
+                    echo "incrementing the app version ..."
+                    sh 'mvn build-helper:parse-version versions:set \
+                        -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.nextMinorVersion} versions:commit'
+
+                    def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
+                    def version = matcher[0][1]
+                    env.IMAGE_NAME = "$version-$BUILD_NUMBER"
                 }
+            }
         }
 
-        stage("build and push image") {
-                steps {
-                    script {
-                        echo 'building Docker image ...'
-                        buildImage(env.IMAGE_NAME)
-                        dockerLogin()
-                        dockerPush(env.IMAGE_NAME)
+        stage('build app') {
+            steps {
+                script {
+                    echo "Building the Application ..."
+                    sh 'mvn clean package'
+                }
+            }
+        }
+
+        stage("build image") {
+            steps {
+                script {
+                    echo "building the Docker image ..."
+                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                        sh "docker build -t itotti10/demo-app:${IMAGE_NAME} ."
+                        sh "echo $PASS | docker login -u $USER --password-stdin"
+                        sh "docker push itotti10/demo-app:$IMAGE_NAME"
                     }
                 }
+            }
         }
 
         stage("deploy") {
-                steps {
-                    script {
-                        echo 'deploying the Docker images to EC2 ...'
-                        def dockerComposeCmd = "docker-compose -f docker-compose.yaml up --detach"
-                        sshagent(['ec2-server-key']) {
-                            sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ec2-user@16.171.154.232:/home/ec2-user"
-                            sh "ssh -o StrictHostKeyChecking=no ec2-user@16.171.154.232 ${dockerComposeCmd}"
-                        }
+            steps {
+                script {
+                    echo "Deploy the Docker image to EC2 ..."
+                }
+            }
+        }
+
+        stage("commit version update") {
+            steps {
+                script {
+                    withCredentials([usernamePassword(credentialsId: 'gitlab_credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                        sh 'git config --global user.email "jenkins@example.com"'
+			sh 'git config --global user.name "jenkins"'
+			sh 'git status'
+			sh 'git branch'
+			sh 'git config --list'
+			sh "git remote set-url origin https://$USER:$PASS@gitlab.com/group14822410/java-maven-app.git"
+                        sh 'git add .'
+                        sh 'git commit -m "ci: version bump"'
+                        sh 'git push -f origin HEAD:jenkins-job'
                     }
                 }
-        }    
+            }
+        }
     }
 }
