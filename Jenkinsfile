@@ -13,7 +13,7 @@ pipeline    {
         stage('build') {
                 when {
                     expression {
-                        BRANCH_NAME == 'master'
+                        JOB_NAME == 'my-pipeline'
                     }
                 }
                 steps {
@@ -26,7 +26,7 @@ pipeline    {
         stage("deploy") {
                 when {
                     expression {
-                        BRANCH_NAME == 'master'
+                        JOB_NAME == 'my-pipeline'
                     }
                 }
             steps {
