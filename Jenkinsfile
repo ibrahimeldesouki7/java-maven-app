@@ -42,7 +42,7 @@ pipeline {
         stage("deploy") {
                 steps {
                     script {
-                       deployApp()
+                       deployApp "$params.TAG"
                     }
                 }
         }    
