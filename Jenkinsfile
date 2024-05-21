@@ -5,7 +5,7 @@ pipeline    {
                 steps {
                     script {
                         echo "Testing the Application ..."
-                        echo "Executing pipeline for branch $BRANCH_NAME"
+                        echo "Executing pipeline for branch"
                     }
                 }
         }
