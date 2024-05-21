@@ -14,13 +14,15 @@ pipeline {
     }
     environment {
         IMAGE_NAME = "itotti10/demo-app:${TAG}"
-        TAG = '1.0.0-SNAPSHOT'
+    }
+    parameters {
+        choice(name:'TAG', choices:['1.0.0-SNAPSHOT', '1.1.0-SNAPSHOT'], description: '')
     }
     stages {
         stage('build app') {
             steps {
                 script {
-                    echo "Building the Application ..."
+                    echo "Building the Application ${params.TAG} ..."
                     buildJar()
                 }
             }
@@ -40,14 +42,7 @@ pipeline {
         stage("deploy") {
                 steps {
                     script {
-                        echo 'deploying the Docker images to EC2 ...'
-                        def shellCmd = "bash ./server-cmds.sh ${TAG}"
-                        def ec2Instance = "ec2-user@13.48.44.3"
-                        sshagent(['ec2-server-key']) {
-                            sh "scp -o StrictHostKeyChecking=no server-cmds.sh ${ec2Instance}:/home/ec2-user"
-                            sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ${ec2Instance}:/home/ec2-user"
-                            sh "ssh -o StrictHostKeyChecking=no ${ec2Instance} ${shellCmd}"
-                        }
+                       deployApp "${params.TAG}"
                     }
                 }
         }    
