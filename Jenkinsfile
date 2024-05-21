@@ -13,7 +13,8 @@ pipeline {
         maven 'Maven'
     }
     environment {
-        IMAGE_NAME = 'itotti10/demo-app:java-maven-2.0'
+        IMAGE_NAME = "itotti10/demo-app:${TAG}"
+        TAG = '1.0.0-SNAPSHOT'
     }
     stages {
         stage('build app') {
@@ -40,11 +41,12 @@ pipeline {
                 steps {
                     script {
                         echo 'deploying the Docker images to EC2 ...'
-                        def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
+                        def shellCmd = "bash ./server-cmds.sh ${TAG}"
+                        def ec2Instance = "ec2-user@13.48.44.3"
                         sshagent(['ec2-server-key']) {
-                            sh "scp -o StrictHostKeyChecking=no server-cmds.sh ec2-user@13.60.85.163:/home/ec2-user"
-                            sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ec2-user@13.60.85.163:/home/ec2-user"
-                            sh "ssh -o StrictHostKeyChecking=no ec2-user@13.60.85.163 ${shellCmd}"
+                            sh "scp -o StrictHostKeyChecking=no server-cmds.sh ${ec2Instance}:/home/ec2-user"
+                            sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ${ec2Instance}:/home/ec2-user"
+                            sh "ssh -o StrictHostKeyChecking=no ${ec2Instance} ${shellCmd}"
                         }
                     }
                 }
