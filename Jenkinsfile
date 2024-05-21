@@ -19,6 +19,14 @@ pipeline {
         choice(name:'TAG', choices:['1.0.0-SNAPSHOT', '1.1.0-SNAPSHOT'], description: '')
     }
     stages {
+        stage ('increment version') {
+            steps {
+                script {
+                    versionIncrement()
+                }
+            }
+        }
+
         stage('build app') {
             steps {
                 script {
@@ -40,11 +48,20 @@ pipeline {
         }
 
         stage("deploy") {
-                steps {
-                    script {
-                       deployApp "$params.TAG"
-                    }
+            steps {
+                script {
+                    deployApp "$params.TAG"
                 }
+            }
+        }
+
+        stage("commit version update") {
+            steps {
+                script {
+                    deployApp "$params.TAG"
+                    versionUpdate()
+                }
+            }
         }    
     }
 }
