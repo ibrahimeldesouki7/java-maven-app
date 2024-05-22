@@ -22,7 +22,7 @@ pipeline {
         stage ('increment version') {
             steps {
                 script {
-                    versionIncrement()
+                   versionIncrement()
                 }
             }
         }
