@@ -58,7 +58,6 @@ pipeline {
         stage("commit version update") {
             steps {
                 script {
-                    deployApp "$params.TAG"
                     versionUpdate()
                 }
             }
