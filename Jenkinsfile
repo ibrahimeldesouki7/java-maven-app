@@ -13,7 +13,7 @@ pipeline {
         maven 'Maven'
     }
     environment {
-        IMAGE_NAME = "itotti10/demo-app:${TAG}"
+        IMAGE = "itotti10/demo-app:${TAG}"
     }
     parameters {
         choice(name:'TAG', choices:['1.0.0-SNAPSHOT', '1.1.0-SNAPSHOT'], description: '')
