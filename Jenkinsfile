@@ -12,12 +12,13 @@ pipeline {
     tools {
         maven 'Maven'
     }
-    environment {
-        IMAGE = "itotti10/demo-app:${TAG}"
-    }
     parameters {
         choice(name:'TAG', choices:['1.0.0-SNAPSHOT', '1.1.0-SNAPSHOT'], description: '')
     }
+    environment {
+        IMAGE = "itotti10/demo-app:${TAG}"
+    }
+    
     stages {
         stage ('increment version') {
             steps {
