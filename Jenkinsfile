@@ -43,6 +43,7 @@ pipeline {
                     //buildImage(env.IMAGE_NAME)
                     //dockerLogin()
                     //dockerPush(env.IMAGE_NAME)
+                    echo "$env.IMAGE_NAME"
                 }
             }
         }
