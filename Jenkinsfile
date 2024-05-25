@@ -42,7 +42,7 @@ pipeline {
                 script {
                     echo "building the Docker image ..."
                     //buildImage(env.IMAGE_NAME)
-                    //dockerLogin()
+                    dockerLogin()
                     //dockerPush(env.IMAGE_NAME)
                     echo "$env.IMAGE_NAME"
                 }
