@@ -41,9 +41,10 @@ pipeline {
             steps {
                 script {
                     echo "building the Docker image ..."
-                    buildImage(env.IMAGE_NAME)
                     dockerLogin()
-                    //dockerPush(env.IMAGE_NAME)
+                    // (we put dockerLogin() before buildImage() because we use "buildx" that will build & push the image)
+                    buildImage(env.IMAGE_NAME)
+                    // dockerPush(env.IMAGE_NAME)
                     echo "$env.IMAGE_NAME"
                 }
             }
