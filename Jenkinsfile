@@ -24,7 +24,7 @@ pipeline {
         stage('build app') {
             steps {
                 script {
-                    echo "Building the Application ${params.TAG} ..."
+                    echo "Building the Application ..."
                     sh 'mvn clean package'
                 }
             }
@@ -50,7 +50,7 @@ pipeline {
             }
         }
 
-        stage("deploy") {
+      /*stage("deploy") {
             environment {
                 AWS_ACCESS_KEY_ID = credentials('jenkins-aws-access-key-id')
                 AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
@@ -86,3 +86,4 @@ pipeline {
         }    
     }
 }
+*/
