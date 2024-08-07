@@ -6,7 +6,7 @@ pipeline {
         maven 'Maven'
     }
     environment {
-        DOCKER_REPO_SERVER = '851725619424.dkr.ecr.eu-north-1.amazonaws.com/my-app'
+        DOCKER_REPO_SERVER = '851725619424.dkr.ecr.eu-north-1.amazonaws.com'
         DOCKER_REPO = "${DOCKER_REPO_SERVER}/my-app"
     }
     stages {
