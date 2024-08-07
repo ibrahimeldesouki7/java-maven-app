@@ -1,29 +1,22 @@
 #!/usr/bin/env groovy
 
-library identifier: 'jenkins-shared-library@master', retriever:modernSCM(
-    [$class: 'GitSCMSource',
-    remote: 'https://gitlab.com/group14822410/jenkins-shared-library.git',
-    credentialsId: 'gitlab-credentials'
-    ]
-)
-
 pipeline {
     agent any
     tools {
         maven 'Maven'
     }
-    parameters {
-        choice(name:'TAG', choices:['1.0.0-SNAPSHOT', '1.1.0-SNAPSHOT'], description: '')
-    }
-    environment {
-        IMAGE = "itotti10/demo-app:${TAG}"
-    }
-    
     stages {
         stage ('increment version') {
             steps {
                 script {
-                   versionIncrement()
+                   echo "incrementing the app version ..."
+                   sh 'mvn build-helper:parse-version versions:set \
+                       -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.nextIncrementalVersion} \
+                       versions:commit'
+
+                   def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
+                   def version = matcher[0][1]
+                   env.IMAGE_NAME = "$version-$BUILD_NUMBER"
                 }
             }
         }
@@ -32,7 +25,7 @@ pipeline {
             steps {
                 script {
                     echo "Building the Application ${params.TAG} ..."
-                    buildJar()
+                    sh 'mvn clean package'
                 }
             }
         }
@@ -40,20 +33,34 @@ pipeline {
         stage("build image") {
             steps {
                 script {
-                    echo "building the Docker image ..."
-                    dockerLogin()
-                    // (we put dockerLogin() before buildImage() because we use "buildx" that will build & push the image)
-                    buildImage(env.IMAGE_NAME)
-                    // dockerPush(env.IMAGE_NAME)
-                    echo "$env.IMAGE_NAME"
+                    echo "building the docker image ..."
+                    withCredentials([script.usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                        sh "docker build -t itotti10/demo-app:${IMAGE_NAME} ."
+                        sh "echo $PASS | docker login -u $USER --password-stdin"
+                        sh "docker push itotti10/demo-app:${IMAGE_NAME}"
+                    //sh  "docker buildx build --output type=image,push=true,push-destination=itotti10/demo-app --tag itotti10/demo-app:1.5-SNAPSHOT ."
+                    // docker buildx build --output type=image -t $imageName:${script.TAG} .    (for building the docker images)
+                    // docker buildx build --output type=image -t itotti/trail:1.0.0-SNAPSHOT . (for example)
+                    // docker buildx build -t itotti10/demo-app:1.0.2-SNAPSHOT  --push .        (for building & pushing the Docker image)
+                    // docker buildx build --output type=image,push=true,push-destination=itotti10/demo-app --tag itotti10/demo-app:1.5-SNAPSHOT .
+                    // (for build & push in one buildx command) (but we should execute "docker login" command before that)
+                    // script.sh "docker build -t $imageName ."   (without buildx command)
+                    }
                 }
             }
         }
 
         stage("deploy") {
+            environment {
+                AWS_ACCESS_KEY_ID = credentials('jenkins-aws-access-key-id')
+                AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
+                APP_NAME = 'java-maven-app'
+            }
             steps {
                 script {
-                    deployApp "$params.TAG"
+                    echo "deploying the Docker image to EC2 ..."
+                    sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
+                    sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
                 }
             }
         }
@@ -61,7 +68,19 @@ pipeline {
         stage("commit version update") {
             steps {
                 script {
-                    versionUpdate()
+                    withCredentials([script.usernamePassword(credentialsId: 'gitlab-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                        sh """
+                           git config --global user.email "jenkins@example.com"
+                           git config --global user.name "jenkins"
+                           git status
+                           git branch
+                           git config --list
+                           git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
+                           git add .
+                           git commit -m "ci: version bump"
+                           git push origin HEAD:jenkins-job
+                        """
+                    }
                 }
             }
         }    
