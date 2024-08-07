@@ -34,7 +34,7 @@ pipeline {
             steps {
                 script {
                     echo "building the docker image ..."
-                    withCredentials([script.usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
                         sh "docker build -t itotti10/demo-app:${IMAGE_NAME} ."
                         sh "echo $PASS | docker login -u $USER --password-stdin"
                         sh "docker push itotti10/demo-app:${IMAGE_NAME}"
@@ -68,7 +68,7 @@ pipeline {
         stage("commit version update") {
             steps {
                 script {
-                    withCredentials([script.usernamePassword(credentialsId: 'gitlab-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                    withCredentials([usernamePassword(credentialsId: 'gitlab-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
                         sh """
                            git config --global user.email "jenkins@example.com"
                            git config --global user.name "jenkins"
