@@ -82,7 +82,6 @@ pipeline {
                            git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
                            git add .
                            git commit -m "ci: version bump"
-                           git pull -r
                            git push origin HEAD:k8s
                         """
                     }
