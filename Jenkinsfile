@@ -5,6 +5,10 @@ pipeline {
     tools {
         maven 'Maven'
     }
+    environment {
+        DOCKER_REPO_SERVER = '851725619424.dkr.ecr.eu-north-1.amazonaws.com/my-app'
+        DOCKER_REPO = "${DOCKER_REPO_SERVER}/my-app"
+    }
     stages {
         stage ('increment version') {
             steps {
@@ -34,10 +38,10 @@ pipeline {
             steps {
                 script {
                     echo "building the docker image ..."
-                    withCredentials([usernamePassword(credentialsId: 'docker-hub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
-                        sh "docker build -t itotti10/demo-app:${IMAGE_NAME} ."
-                        sh "echo $PASS | docker login -u $USER --password-stdin"
-                        sh "docker push itotti10/demo-app:${IMAGE_NAME}"
+                    withCredentials([usernamePassword(credentialsId: 'ecr-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                        sh "docker build -t ${DOCKER_REPO}:${IMAGE_NAME} ."
+                        sh "echo $PASS | docker login -u $USER --password-stdin ${DOCKER_REPO_SERVER}"
+                        sh "docker push ${DOCKER_REPO}:${IMAGE_NAME}"
                     //sh  "docker buildx build --output type=image,push=true,push-destination=itotti10/demo-app --tag itotti10/demo-app:1.5-SNAPSHOT ."
                     // docker buildx build --output type=image -t $imageName:${script.TAG} .    (for building the docker images)
                     // docker buildx build --output type=image -t itotti/trail:1.0.0-SNAPSHOT . (for example)
