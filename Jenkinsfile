@@ -6,7 +6,7 @@ pipeline {
         maven 'Maven'
     }
     stages {
-        stage ('increment version') {
+        */ stage ('increment version') {
             steps {
                 script {
                    echo "incrementing the app version ..."
@@ -20,7 +20,7 @@ pipeline {
                 }
             }
         }
-
+/*
         stage('build app') {
             steps {
                 script {
