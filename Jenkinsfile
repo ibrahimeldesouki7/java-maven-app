@@ -13,7 +13,7 @@ pipeline {
         maven 'Maven'
     }
     environment {
-        IMAGE_NAME = 'itotti10/demo-app:java-maven-2.0'
+        IMAGE_NAME = 'itotti10/demo-app'
     }
     stages {
         stage('build app') {
