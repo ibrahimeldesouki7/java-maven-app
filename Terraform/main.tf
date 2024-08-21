@@ -1,3 +1,13 @@
+terraform {
+  required_version = ">= 0.12"
+  backend "s3" {
+    bucket = "myapp-bucket-1-1"
+    key = "myapp/state.tfstate"
+    region = "eu-west-3"
+  }
+}
+
+
 provider "aws" {
     region = var.region
 }
