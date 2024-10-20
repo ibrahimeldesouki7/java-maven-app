@@ -20,7 +20,7 @@ pipeline {
                     echo "calling/executing ansible playbook to configure ec2 instances"
                     def remote = [:]
                     remote.name = "ansible_server"
-                    remote.host = ""
+                    remote.host = "35.180.45.231"
                     remote.allowAnyHosts = true
                     withCredentials([sshUserPrivateKey(credentialsId: 'ansible_server_key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
                         remote.user = user
