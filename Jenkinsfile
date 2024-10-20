@@ -14,13 +14,21 @@ pipeline {
                 }
             }
         }
-//         stage("build image") {
-//             steps {
-//                 script {
-//                     echo "building image"
-//                     //gv.buildImage()
-//                 }
-//             }
-//         }
+        stage("execute ansible playbook") {
+            steps {
+                script {
+                    echo "calling/executing ansible playbook to configure ec2 instances"
+                    def remote = [:]
+                    remote.name = "ansible_server"
+                    remote.host = ""
+                    remote.allowAnyHosts = true
+                    withCredentials([sshUserPrivateKey(credentialsId: 'ansible_server_key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
+                        remote.user = user
+                        remote.identityFile = keyfile
+                        sshCommand remote: remote , command: "ls -l"
+                    }
+                }
+            }
+        }
     }   
 }
