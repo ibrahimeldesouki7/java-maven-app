@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-sudo yum update -y
+sudo yum update
 sudo yum install ansible -y
-sudo pip3 install boto3
+pip3 install boto3
