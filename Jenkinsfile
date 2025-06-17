@@ -1,16 +1,14 @@
 #!/usr/bin/env groovy
 
-library identifier: 'jenkins-shared-library@master', retriever:modernSCM(
-    [$class: 'GitSCMSource',
-    remote: 'https://gitlab.com/group14822410/jenkins-shared-library.git',
-    credentialsId: 'gitlab-credentials'
-    ]
-)
+@library('jenkins_shared_lib')
 
 def gv
 
 pipeline    {
     agent any
+    tools {
+        maven 'maven-3.9'
+    }
     stages {
         stage("init") {
                 steps {
@@ -28,12 +26,10 @@ pipeline    {
                 }
         }
 
-        stage("build and push image") {
+        stage("build image") {
                 steps {
                     script {
-                        buildImage 'itotti10/demo-app:jma-6.0'
-                        dockerLogin()
-                        dockerPush 'itotti10/demo-app:jma-6.0'
+                        buildImage()
                     }
                 }
         }
