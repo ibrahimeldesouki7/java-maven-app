@@ -26,7 +26,7 @@ pipeline {
                 script {
                     echo 'deploying the application ...'
                     withCredentials ([
-                        usernamePassword(credentialsId: 'server-credentials', usernameVariable: USER, passwordVariable: PWD)
+                        usernamePassword(credentialsId: 'server-credentials', usernameVariable: 'USER', passwordVariable: 'PWD')
                     ])  {
                         echo "$USER and $PWD"
                     }
