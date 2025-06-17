@@ -1,41 +1,35 @@
-def gv
-
 pipeline {
     agent any
-//     parameters {
-//         string(name: 'APP-VERSION', defaultVersion: '1.2.0', description: 'version to deploy on pod')
-//         choice(name:'VERSION', choices: ['1.1.0', '1.2.0', '1.3.0'], description: '')
-//         booleanParam(name: 'executeTests', defaultValue: 'true', description: '')
-//     }
-    tools {
-        maven 'maven-3.9'
-    }
     stages {
-        stage("init") {
+        stage("test") {
             steps {
                 script {
-                    gv = load "script.groovy"
+                    echo "testing the application ..."
+                    echo "Executing pipeline for branch $BRANCH_NAME"
                 }
             }
         }
-        stage("build jar") {
-            steps {
-                script {
-                    gv.buildJar()
+        stage("build") {
+            when {
+                expression {
+                    BRANCH_NAME == 'main'
                 }
             }
-        }
-        stage("build image") {
             steps {
                 script {
-                    gv.buildImage()
+                    echo "building the application ..."
                 }
             }
         }
         stage("deploy") {
+            when {
+                expression {
+                    BRANCH_NAME == 'main'
+                }
+            }
             steps {
                 script {
-                    gv.deployApp()
+                    echo "deploying the application ..."
                 }
             }
         }
