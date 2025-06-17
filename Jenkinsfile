@@ -25,7 +25,6 @@ pipeline {
             steps {
                 script {
                     echo 'deploying the application ...'
-                    echo "deploying with ${SERVER_CREDENTIALS}"
                     withCredentials ([
                         usernamePassword(credentialsId: 'server-credentials', usernameVariable: USER, passwordVariable: PWD)
                     ])  {
