@@ -1,16 +1,14 @@
 pipeline {
     agent any
-    environment {
-        NEW_VERSION = '1.3.0'
-//        SERVER_CREDENTIALS = credentials('server-credentials')
+    tools {
+        maven 'maven-3.9'
     }
     stages {
         stage("build") {
             steps {
                 script {
                     echo 'building the application ...'
-                    echo "building version ${NEW_VERSION}"
-                    echo 'building version ${NEW_VERSION}'
+                    sh "mvn install"
                 }
             }
         }
