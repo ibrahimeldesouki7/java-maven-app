@@ -21,7 +21,7 @@ pipeline    {
                     }
                 }
         }
-        stage("build and push image") {
+        stage("build image") {
                 steps {
                     script {
                         buildImage()
