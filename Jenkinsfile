@@ -1,6 +1,6 @@
 #!/usr/bin/env groovy
 
-@Library('jenkins_shared_library')
+@Library('jenkins_shared_library') _
 
 def gv
 
