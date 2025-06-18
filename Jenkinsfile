@@ -30,6 +30,7 @@ pipeline    {
                         buildImage 'itotti10/demo-app:jma-2.5'
                         dockerLogin()
                         dockerPush 'itotti10/demo-app:jma-2.5'
+                    }
                 }
         }
         stage("deploy") {
