@@ -4,43 +4,39 @@
 
 def gv
 
-pipeline    {
+pipeline {
     agent any
     tools {
         maven 'maven-3.9'
     }
     stages {
         stage("init") {
-                steps {
-                    script {
-                        gv = load "script.groovy"
-                    }
+            steps {
+                script {
+                    gv = load "script.groovy"
                 }
-
+            }
         }
         stage("build jar") {
-                steps {
-                    script {
-                        buildJar()
-                    }
+            steps {
+                script {
+                    buildJar()
                 }
+            }
         }
-
         stage("build image") {
-                steps {
-                    script {
-                        buildImage()
-                    }
+            steps {
+                script {
+                    buildImage()
                 }
+            }
         }
-
         stage("deploy") {
-                steps {
-                    script {
-                        gv.deployApp()
-                    }
+            steps {
+                script {
+                    gv.deployApp()
                 }
-        }    
+            }
+        }
     }
 }
-
