@@ -1,6 +1,11 @@
 #!/usr/bin/env groovy
 
-@Library('jenkins_shared_library')
+library identifier: 'jenkins_shared_library@main', retriever:modernSCM(
+    [$class: 'GitSCMSource',
+    remote: 'https://gitlab.com/group14822410/jenkins_shared_library.git',
+    credentialsId: 'gitlab-credentials'
+    ]
+)
 
 def gv
 
