@@ -3,7 +3,7 @@
 library identifier: 'jenkins_shared_library@main', retriever:modernSCM(
     [$class: 'GitSCMSource',
     remote: 'https://gitlab.com/group14822410/jenkins_shared_library.git',
-    credentialsId: 'gitlab-credentials'
+    credentialsId: 'GitLab-credentials'
     ]
 )
 
@@ -32,9 +32,9 @@ pipeline    {
         stage("build and push image") {
                 steps {
                     script {
-                        buildImage 'itotti10/demo-app:jma-2.5'
+                        buildImage 'itotti10/demo-app:jma-2.6'
                         dockerLogin()
-                        dockerPush 'itotti10/demo-app:jma-2.5'
+                        dockerPush 'itotti10/demo-app:jma-2.6'
                     }
                 }
         }
