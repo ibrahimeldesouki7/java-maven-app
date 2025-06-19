@@ -24,7 +24,7 @@ pipeline {
         stage('build app') {
             steps {
                 script {
-                    echo "Building the Application ..."
+                    echo "Building the Application ...."
                     sh 'mvn clean package'
                 }
             }
