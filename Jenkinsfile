@@ -36,7 +36,7 @@ pipeline {
                     echo "building the docker image ..."
                     withCredentials([usernamePassword(credentialsId: 'Dockerhub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
                         sh "docker build -t itotti10/demo-app:${IMAGE_NAME} ."
-                        sh "echo $PASS | docker login -u $USER --password-stdin"
+                        sh 'echo $PASS | docker login -u $USER --password-stdin'
                         sh "docker push itotti10/demo-app:${IMAGE_NAME}"
                     // sh  "docker buildx build --output type=image,push=true,push-destination=itotti10/demo-app --tag itotti10/demo-app:1.5-SNAPSHOT ."
                     // docker buildx build --output type=image -t $imageName:${script.TAG} .    (for building the docker images)
