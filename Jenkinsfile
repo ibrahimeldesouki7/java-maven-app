@@ -72,10 +72,11 @@ pipeline {
                 script {
                     withCredentials([usernamePassword(credentialsId: 'GitLab-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
                         sh """
-                           git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
-                           git add .
-                           git commit -m "ci: version bump"
-                           git push origin HEAD:jenkins_job
+                            git status
+                            git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
+                            git add .
+                            git commit -m "ci: version bump"
+                            git push origin HEAD:jenkins_job
                         """
                     }
                 }
