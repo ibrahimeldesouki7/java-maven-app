@@ -7,6 +7,7 @@ pipeline    {
                 steps {
                     script {
                         echo "Testing the Application ..."
+                        echo "WOW"
 //                        echo "Executing pipeline for current branch $BRANCH_NAME"
                     }
                 }
