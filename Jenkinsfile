@@ -35,18 +35,18 @@ pipeline {
                 script {
                     echo "building the docker image ..."
                     withCredentials([usernamePassword(credentialsId: 'Dockerhub-repo', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
-                        sh '''
-                            docker build -t itotti10/demo-app:${IMAGE_NAME} .
-                            echo "$PASS" | docker login -u "$USER" --password-stdin
-                            docker push itotti10/demo-app:${IMAGE_NAME}
-                        '''
-
 //                         sh '''
-//                              docker buildx create --name mybuilder --use
-//                              docker buildx inspect --bootstrap
-//                              echo "PASS" | docker login -u "$USER" --password-stdin
-//                              docker buildx build --platform linux/amd64 -t itotti10/demo-app:${IMAGE_NAME} --push .
+//                             docker build -t itotti10/demo-app:${IMAGE_NAME} .
+//                             echo "$PASS" | docker login -u "$USER" --password-stdin
+//                             docker push itotti10/demo-app:${IMAGE_NAME}
 //                         '''
+
+                        sh '''
+                             docker buildx create --use || true
+                             docker buildx inspect --bootstrap
+                             echo "PASS" | docker login -u "$USER" --password-stdin
+                             docker buildx build --platform linux/amd64 -t itotti10/demo-app:${IMAGE_NAME} --push .
+                        '''
                     // sh  "docker buildx build --output type=image,push=true,push-destination=itotti10/demo-app --tag itotti10/demo-app:1.5-SNAPSHOT ."
                     // docker buildx build --output type=image -t $imageName:${script.TAG} .    (for building the docker images)
                     // docker buildx build --output type=image -t itotti/trail:1.0.0-SNAPSHOT . (for example)
