@@ -44,7 +44,7 @@ pipeline {
                         sh '''
                              docker buildx create --use || true
                              docker buildx inspect --bootstrap
-                             echo "PASS" | docker login -u "$USER" --password-stdin
+                             echo "$PASS" | docker login -u "$USER" --password-stdin
                              docker buildx build --platform linux/amd64 -t itotti10/demo-app:${IMAGE_NAME} --push .
                         '''
                     // sh  "docker buildx build --output type=image,push=true,push-destination=itotti10/demo-app --tag itotti10/demo-app:1.5-SNAPSHOT ."
