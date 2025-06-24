@@ -1,5 +1,57 @@
 #!/usr/bin/env groovy
 
+library identifier: 'jenkins_shared_library@main', retriever:modernSCM(
+    [$class: 'GitSCMSource',
+    remote: 'https://gitlab.com/group14822410/jenkins_shared_library.git',
+    credentialsId: 'GitLab-credentials'
+    ]
+)
+
+
+pipeline    {
+    agent any
+    tools {
+        maven 'maven-3.9'
+    }
+    environment {
+        IMAGE_NAME = 'itotti10/demo-app:1.0.29-10'
+    }
+    stages {
+        stage('build app') {
+                steps {
+                    script {
+                        echo 'building application jar ...'
+                        buildJar()
+                    }
+                }
+        }
+        stage('build image') {
+                steps {
+                    script {
+                        echo 'building Docker image ...'
+                        buildImage (env.IMAGE_NAME)
+                        dockerLogin()
+                        dockerPush (env.IMAGE_NAME)
+                    }
+                }
+        }
+        stage("deploy") {
+            steps {
+                script {
+                    echo 'deploying Docker image to EC2 ...'
+                    def dockerCmd = "docker run -p 8080:8080 -d ${IMAGE_NAME}"
+                    sshagent(['ec2-server-key']) {
+                        sh "ssh -o StrictHostKeyChecking=no ec2-user@51.21.171.109 ${dockerCmd}"
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+
+/*
 pipeline {
     agent any
     tools {
@@ -50,7 +102,7 @@ pipeline {
             }
         }
 
-/*      stage("deploy") {
+        stage("deploy") {
             environment {
                 AWS_ACCESS_KEY_ID = credentials('jenkins-aws-access-key-id')
                 AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
@@ -64,7 +116,7 @@ pipeline {
                 }
             }
         }
-*/
+
         stage("commit version update") {
             steps {
                 script {
@@ -86,4 +138,4 @@ pipeline {
         }    
     }
 }
-
+*/
