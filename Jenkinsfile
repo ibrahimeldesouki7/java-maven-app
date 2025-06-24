@@ -14,7 +14,7 @@ pipeline    {
         maven 'maven-3.9'
     }
     environment {
-        IMAGE_NAME = 'itotti10/demo-app:1.0.29-10'
+        IMAGE_NAME = 'itotti10/demo-app:java-maven-2.0'
     }
     stages {
         stage('build app') {
