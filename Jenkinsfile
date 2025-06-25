@@ -1,56 +1,5 @@
 #!/usr/bin/env groovy
 
-library identifier: 'jenkins_shared_library@main', retriever:modernSCM(
-    [$class: 'GitSCMSource',
-    remote: 'https://gitlab.com/group14822410/jenkins_shared_library.git',
-    credentialsId: 'GitLab-credentials'
-    ]
-)
-
-
-pipeline    {
-    agent any
-    tools {
-        maven 'maven-3.9'
-    }
-    environment {
-        IMAGE_NAME = 'itotti10/demo-app:java-maven-2.0'
-    }
-    stages {
-        stage('build app') {
-                steps {
-                    script {
-                        echo 'building application jar ...'
-                        buildJar()
-                    }
-                }
-        }
-        stage('build image') {
-                steps {
-                    script {
-                        buildImage (env.IMAGE_NAME)
-                        dockerLogin()
-                        dockerPush (env.IMAGE_NAME)
-                    }
-                }
-        }
-        stage("deploy") {
-            steps {
-                script {
-                    echo 'deploying Docker image to EC2 ...'
-                    def dockerCmd = "docker run -p 8080:8080 -d ${IMAGE_NAME}"
-                    sshagent(['ec2-server-key']) {
-                        sh "ssh -o StrictHostKeyChecking=no ec2-user@51.21.171.109 ${dockerCmd}"
-                    }
-                }
-            }
-        }
-    }
-}
-
-
-
-/*
 pipeline {
     agent any
     tools {
@@ -61,9 +10,9 @@ pipeline {
             steps {
                 script {
                    echo "incrementing the app version ..."
-//                   sh 'mvn build-helper:parse-version versions:set \
-//                       -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.nextIncrementalVersion} \
-//                       versions:commit'
+                   sh 'mvn build-helper:parse-version versions:set \
+                       -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.nextIncrementalVersion} \
+                       versions:commit'
 
                    def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
                    def version = matcher[0][1]
@@ -89,13 +38,6 @@ pipeline {
                         sh "docker build -t itotti10/demo-app:${IMAGE_NAME} ."
                         sh "echo $PASS | docker login -u $USER --password-stdin"
                         sh "docker push itotti10/demo-app:${IMAGE_NAME}"
-                    //sh  "docker buildx build --output type=image,push=true,push-destination=itotti10/demo-app --tag itotti10/demo-app:1.5-SNAPSHOT ."
-                    // docker buildx build --output type=image -t $imageName:${script.TAG} .    (for building the docker images)
-                    // docker buildx build --output type=image -t itotti/trail:1.0.0-SNAPSHOT . (for example)
-                    // docker buildx build -t itotti10/demo-app:1.0.2-SNAPSHOT  --push .        (for building & pushing the Docker image)
-                    // docker buildx build --output type=image,push=true,push-destination=itotti10/demo-app --tag itotti10/demo-app:1.5-SNAPSHOT .
-                    // (for build & push in one buildx command) (but we should execute "docker login" command before that)
-                    // script.sh "docker build -t $imageName ."   (without buildx command)
                     }
                 }
             }
@@ -137,4 +79,3 @@ pipeline {
         }    
     }
 }
-*/
