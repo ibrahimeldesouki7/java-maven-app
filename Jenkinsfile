@@ -7,43 +7,43 @@ library identifier: 'jenkins_shared_library@main', retriever:modernSCM(
     ]
 )
 
-def gv
 
 pipeline    {
     agent any
     tools {
         maven 'maven-3.9'
     }
+    environment {
+        IMAGE_NAME = 'itotti10/demo-app:java-maven-2.0'
+    }
     stages {
-        stage("init") {
+        stage('build app') {
                 steps {
                     script {
-                        gv = load "script.groovy"
-                    }
-                }
-        }
-        stage("build jar") {
-                steps {
-                    script {
+                        echo 'building application jar ...'
                         buildJar()
                     }
                 }
         }
-        stage("build and push image") {
+        stage('build image') {
                 steps {
                     script {
-                        buildImage 'itotti10/demo-app:jma-2.6'
+                        buildImage (env.IMAGE_NAME)
                         dockerLogin()
-                        dockerPush 'itotti10/demo-app:jma-2.6'
+                        dockerPush (env.IMAGE_NAME)
                     }
                 }
         }
         stage("deploy") {
-                steps {
-                    script {
-                        gv.deployApp()
+            steps {
+                script {
+                    echo 'deploying Docker image to EC2 ...'
+                    def dockerCmd = "docker run -p 8080:8080 -d ${IMAGE_NAME}"
+                    sshagent(['ec2-server-key']) {
+                        sh "ssh -o StrictHostKeyChecking=no ec2-user@13.48.44.49 ${dockerCmd}"
                     }
                 }
+            }
         }
     }
 }
