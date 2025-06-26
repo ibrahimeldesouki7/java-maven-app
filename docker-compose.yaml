@@ -1,0 +1,12 @@
+services:
+  java-maven-app:
+    image: "itotti10/demo-app:java-maven-7.0"
+    ports:
+      - 8080:8080
+
+  postgres:
+    image: postgres:13
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_PASSWORD
