@@ -1,6 +1,6 @@
 services:
   java-maven-app:
-    image: "itotti10/demo-app:java-maven-7.0"
+    image: ${IMAGE}
     ports:
       - 8080:8080
 
