@@ -6,7 +6,7 @@ echo "IMAGE=$1" > .image.env
 
 # Start services using docker compose
 
-docker compose -f docker-compose.yaml up -d
+docker compose --env-file .image.env -f docker-compose.yaml up -d
 
 # Optional: Add a short wait or log check here if needed
 
