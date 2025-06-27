@@ -1,6 +1,6 @@
 # Write dynamic IMAGE value to .env
 
-echo "IMAGE=$1" >> .env
+echo "IMAGE=$1" > .env
 
 # Start services using docker compose
 
