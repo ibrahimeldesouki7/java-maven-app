@@ -6,7 +6,7 @@ echo "IMAGE=$1" > .env
 
 docker compose -f docker-compose.yaml up -d
 
-# Optional: Add a short wait or log check here if needed
+# Optional: Add a short wait or log check here if needed.
 
 sleep 5
 
