@@ -13,6 +13,9 @@ pipeline {
     tools {
         maven 'maven-3.9'
     }
+    environment {
+        IMAGE_REPO = 'itotti10/demo-app'
+    }
     stages {
         stage ('increment version') {
             steps {
@@ -24,7 +27,7 @@ pipeline {
 
                    def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
                    def version = matcher[0][1]
-                   env.IMAGE_NAME = "$version-$BUILD_NUMBER"
+                   env.IMAGE_NAME = "${IMAGE_REPO}:$version-$BUILD_NUMBER"
                 }
             }
         }
