@@ -10,3 +10,4 @@ services:
       - 5432:5432
     environment:
       - POSTGRES_PASSWORD=Cisco
+# if we use .env file, we won't type the POSTGRES_PASSWORD "Cisco" in a clear hext here
