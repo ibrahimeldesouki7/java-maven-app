@@ -38,6 +38,9 @@ pipeline    {
             steps {
                 script {
                     echo 'deploying Docker compose file to EC2 ...'
+//                     echo "IMAGE=${IMAGE_NAME}" > .env
+//                     echo "POSTGRES_PASSWORD=${env.POSTGRES_PASSWORD}" >> .env
+
                     def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
                     def ec2Instance = "ec2-user@16.171.12.76"
                     sshagent(['ec2-server-key']) {
