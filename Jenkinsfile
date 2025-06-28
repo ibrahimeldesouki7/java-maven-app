@@ -8,48 +8,105 @@ library identifier: 'jenkins_shared_library@main', retriever:modernSCM(
 )
 
 
-pipeline    {
+pipeline {
     agent any
     tools {
         maven 'maven-3.9'
     }
-    environment {
-        IMAGE_NAME = 'itotti10/demo-app:java-maven-7.0'
-    }
     stages {
+        stage ('increment version') {
+            steps {
+                script {
+                   echo "incrementing the app version ..."
+                   sh 'mvn build-helper:parse-version versions:set \
+                       -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.nextIncrementalVersion} \
+                       versions:commit'
+
+                   def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
+                   def version = matcher[0][1]
+                   env.IMAGE_NAME = "$version-$BUILD_NUMBER"
+                }
+            }
+        }
+
         stage('build app') {
-                steps {
-                    script {
-                        echo 'building application jar ...'
-                        buildJar()
-                    }
+            steps {
+                script {
+                    echo "Building the Application ..."
+                    buildJar()
                 }
+            }
         }
-        stage('build image') {
-                steps {
-                    script {
-                        buildImage (env.IMAGE_NAME)
-                        dockerLogin()
-                        dockerPush (env.IMAGE_NAME)
-                    }
+
+        stage("build image") {
+            steps {
+                script {
+                    echo "building the docker image ..."
+                    buildImage (env.IMAGE_NAME)
+                    dockerLogin()
+                    dockerPush (env.IMAGE_NAME)
                 }
+            }
         }
+
         stage("deploy") {
             steps {
                 script {
-                    echo 'deploying Docker compose file to EC2 ...'
-//                     echo "IMAGE=${IMAGE_NAME}" > .env
-//                     echo "POSTGRES_PASSWORD=${env.POSTGRES_PASSWORD}" >> .env
+                    echo 'Deploying Docker Compose file to EC2...'
 
-                    def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
                     def ec2Instance = "ec2-user@51.20.2.179"
-                    sshagent(['ec2-server-key']) {
-                        sh "scp -o StrictHostKeyChecking=no server-cmds.sh ${ec2Instance}:/home/ec2-user"
-                        sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ${ec2Instance}:/home/ec2-user"
-                        sh "ssh -o StrictHostKeyChecking=no ${ec2Instance} ${shellCmd}"
+                    def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
+
+                    // Jenkins securely creates and transfers a temporary .env file with secrets to the remote server for deployment, then deletes it locally for security.
+                    // Load the password securely from Jenkins credentials
+                    withCredentials([string(credentialsId: 'POSTGRES_PASSWORD', variable: 'PG_PASS')]) {
+
+                        // Write a secure .env file dynamically
+                        writeFile file: '.env', text: """
+                            IMAGE=${IMAGE_NAME}
+                            POSTGRES_PASSWORD=${PG_PASS}
+                            """
+
+                        sshagent(['ec2-server-key']) {
+                            // Copy files to the EC2 instance
+                            sh "scp -o StrictHostKeyChecking=no .env ${ec2Instance}:/home/ec2-user/"
+                            sh "scp -o StrictHostKeyChecking=no server-cmds.sh ${ec2Instance}:/home/ec2-user/"
+                            sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ${ec2Instance}:/home/ec2-user/"
+
+                            // Execute the script remotely
+                            sh "ssh -o StrictHostKeyChecking=no ${ec2Instance} ${shellCmd}"
+                        }
+
+                        // Clean up local .env (optional)
+                        sh 'rm -f .env'
+                    }
+                }
+            }
+        }
+
+        stage("commit version update") {
+            steps {
+                script {
+                    withCredentials([usernamePassword(credentialsId: 'gitlab-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                        sh """
+                           git config --global user.email "jenkins@example.com"
+                           git config --global user.name "jenkins"
+                           git status
+                           git branch
+                           git checkout $BRANCH_NAME
+                           git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
+                           git add .
+                           git commit -m "ci: version bump"
+                           git push origin HEAD:jenkins-job
+                        """
                     }
                 }
             }
         }
     }
 }
+
+
+
+
+
