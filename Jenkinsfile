@@ -1,4 +1,4 @@
-
+#!/usr/bin/env groovy
 
 library identifier: 'jenkins_shared_library@main', retriever:modernSCM(
     [$class: 'GitSCMSource',
