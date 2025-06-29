@@ -15,7 +15,6 @@ pipeline {
     }
     environment {
         IMAGE_REPO = 'itotti10/demo-app'
-//         BRANCH_NAME = 'feature/test2'
     }
     stages {
         stage ('increment version') {
