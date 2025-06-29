@@ -13,6 +13,9 @@ pipeline {
     tools {
         maven 'maven-3.9'
     }
+    parameters {
+        choice(name:'TAG', choices: ['1.1.0', '1.2.0', '1.3.0'], description: '')
+    }
     environment {
         IMAGE_REPO = 'itotti10/demo-app'
         BRANCH_NAME = "feature/test2"
@@ -21,14 +24,7 @@ pipeline {
         stage ('increment version') {
             steps {
                 script {
-                   echo 'incrementing the app version ...'
-                   sh '''mvn build-helper:parse-version versions:set \
-                       -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.nextIncrementalVersion} \
-                       versions:commit'''
-
-                   def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
-                   def version = matcher[0][1]
-                   env.IMAGE_NAME = "${IMAGE_REPO}:$version-$BUILD_NUMBER"
+                    versionIncrement()
                 }
             }
         }
@@ -36,7 +32,7 @@ pipeline {
         stage('build app') {
             steps {
                 script {
-                    echo "Building the Application ..."
+                    echo "Building the Application ${params.TAG}..."
                     buildJar()
                 }
             }
@@ -49,6 +45,7 @@ pipeline {
                     buildImage (env.IMAGE_NAME)
                     dockerLogin()
                     dockerPush (env.IMAGE_NAME)
+                    echo "$env.IMAGE_NAME"
                 }
             }
         }
@@ -56,33 +53,7 @@ pipeline {
         stage('deploy') {
             steps {
                 script {
-                    echo 'Deploying Docker Compose file to EC2....'
-
-                    def ec2Instance = "ec2-user@13.60.20.176"
-                    def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
-
-                    // Jenkins securely creates and transfers a temporary .env file with secrets to the remote server for deployment, then deletes it locally for security.
-                    // Load the password securely from Jenkins credentials
-                    withCredentials([string(credentialsId: 'POSTGRES_PASSWORD', variable: 'PG_PASS')]) {
-
-                        // Write a secure .env file dynamically
-                        writeFile file: '.env', text: """
-                            IMAGE=${IMAGE_NAME}
-                            POSTGRES_PASSWORD=${PG_PASS}
-                            """
-
-                        sshagent(['ec2-server-key']) {
-                            // Copy files to the EC2 instance
-                            sh "scp -o StrictHostKeyChecking=no .env ${ec2Instance}:/home/ec2-user/"
-                            sh "scp -o StrictHostKeyChecking=no server-cmds.sh ${ec2Instance}:/home/ec2-user/"
-                            sh "scp -o StrictHostKeyChecking=no docker-compose.yaml ${ec2Instance}:/home/ec2-user/"
-
-                            // Execute the script remotely
-                            sh "ssh -o StrictHostKeyChecking=no ${ec2Instance} ${shellCmd}"
-                        }
-
-                        // Clean up local .env (optional)
-                        sh 'rm -f .env'
+                    deployApp "Sparams.TAG"
                     }
                 }
             }
