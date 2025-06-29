@@ -57,7 +57,7 @@ pipeline {
                 script {
                     echo 'Deploying Docker Compose file to EC2....'
 
-                    def ec2Instance = "ec2-user@51.20.2.179"
+                    def ec2Instance = "ec2-user@13.60.20.176"
                     def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
 
                     // Jenkins securely creates and transfers a temporary .env file with secrets to the remote server for deployment, then deletes it locally for security.
@@ -96,7 +96,8 @@ pipeline {
                            git config --global user.name "jenkins"
                            git status
                            git branch
-                           git checkout $BRANCH_NAME
+                           git checkout ${BRANCH_NAME}
+                           git pull origin ${BRANCH_NAME} --rebase
                            git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
                            git add .
                            git commit -m "ci: version bump"
