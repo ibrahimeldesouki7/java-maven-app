@@ -96,13 +96,16 @@ pipeline {
                            git config --global user.name "jenkins"
                            git status
                            git branch
-                           git checkout ${BRANCH_NAME}
+                           git fetch origin
+                           git checkout ${BRANCH_NAME} || git checkout -b ${BRANCH_NAME} origin/${BRANCH_NAME}
                            git pull origin ${BRANCH_NAME} --rebase
                            git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
                            git add .
-                           git commit -m "ci: version bump"
+                           git commit -m "ci: version bump" || echo "No changes to commit"
                            git push origin HEAD:${BRANCH_NAME}
                         '''
+                        // (|| git checkout -b ${BRANCH_NAME} origin/${BRANCH_NAME}") This ensures that even if the pipeline starts in a detached state, we go back to the correct working branch
+                        // (|| echo "No changes to commit") let Jenkins skip if there's nothing to commit
                     }
                 }
             }
