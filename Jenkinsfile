@@ -15,6 +15,7 @@ pipeline {
     }
     environment {
         IMAGE_REPO = 'itotti10/demo-app'
+        BRANCH_NAME = "feature/test2"
     }
     stages {
         stage ('increment version') {
@@ -98,6 +99,8 @@ pipeline {
                            git branch
                            git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
                            git fetch origin
+                           git pull --rebase origin feature/test2
+                           git push origin feature/test2
                            git checkout ${BRANCH_NAME} || git checkout -b ${BRANCH_NAME} origin/${BRANCH_NAME}
                            git pull origin ${BRANCH_NAME} --rebase
                            git add .
