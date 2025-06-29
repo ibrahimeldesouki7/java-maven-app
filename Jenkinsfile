@@ -54,7 +54,6 @@ pipeline {
             steps {
                 script {
                     deployApp "Sparams.TAG"
-                    }
                 }
             }
         }
