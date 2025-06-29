@@ -15,15 +15,16 @@ pipeline {
     }
     environment {
         IMAGE_REPO = 'itotti10/demo-app'
+//         BRANCH_NAME = 'feature/test2'
     }
     stages {
         stage ('increment version') {
             steps {
                 script {
                    echo "incrementing the app version ..."
-                   sh 'mvn build-helper:parse-version versions:set \
+                   sh '''mvn build-helper:parse-version versions:set \
                        -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.nextIncrementalVersion} \
-                       versions:commit'
+                       versions:commit'''
 
                    def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
                    def version = matcher[0][1]
@@ -97,11 +98,11 @@ pipeline {
                            git status
                            git branch
                            git checkout ${BRANCH_NAME}
-                           git pull origin ${BRANCH_NAME} --rebase
+//                            git pull origin ${BRANCH_NAME} --rebase
                            git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
                            git add .
                            git commit -m "ci: version bump"
-                           git push origin HEAD:feature/test2
+                           git push origin HEAD:${BRANCH_NAME}
                         """
                     }
                 }
