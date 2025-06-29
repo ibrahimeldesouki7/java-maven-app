@@ -21,7 +21,7 @@ pipeline {
         stage ('increment version') {
             steps {
                 script {
-                   echo "incrementing the app version ..."
+                   echo 'incrementing the app version ...'
                    sh '''mvn build-helper:parse-version versions:set \
                        -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.nextIncrementalVersion} \
                        versions:commit'''
@@ -42,7 +42,7 @@ pipeline {
             }
         }
 
-        stage("build image") {
+        stage('build image') {
             steps {
                 script {
                     echo "building the docker image ..."
@@ -53,7 +53,7 @@ pipeline {
             }
         }
 
-        stage("deploy") {
+        stage('deploy') {
             steps {
                 script {
                     echo 'Deploying Docker Compose file to EC2....'
@@ -87,12 +87,12 @@ pipeline {
                 }
             }
         }
-// git pull origin ${BRANCH_NAME} --rebase
-        stage("commit version update") {
+
+        stage('commit version update') {
             steps {
                 script {
                     withCredentials([usernamePassword(credentialsId: 'GitLab-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
-                        sh """
+                        sh '''
                            git config --global user.email "jenkins@example.com"
                            git config --global user.name "jenkins"
                            git status
@@ -102,7 +102,7 @@ pipeline {
                            git add .
                            git commit -m "ci: version bump"
                            git push origin HEAD:${BRANCH_NAME}
-                        """
+                        '''
                     }
                 }
             }
