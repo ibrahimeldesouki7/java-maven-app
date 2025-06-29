@@ -96,10 +96,10 @@ pipeline {
                            git config --global user.name "jenkins"
                            git status
                            git branch
+                           git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
                            git fetch origin
                            git checkout ${BRANCH_NAME} || git checkout -b ${BRANCH_NAME} origin/${BRANCH_NAME}
                            git pull origin ${BRANCH_NAME} --rebase
-                           git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
                            git add .
                            git commit -m "ci: version bump" || echo "No changes to commit"
                            git push origin HEAD:${BRANCH_NAME}
