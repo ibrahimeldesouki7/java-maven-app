@@ -58,7 +58,7 @@ pipeline {
                 script {
                     echo 'Deploying Docker Compose file to EC2...'
 
-                    def ec2Instance = "ec2-user@13.60.20.176"
+                    def ec2Instance = "ec2-user@13.60.229.3"
                     def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
 
                     // Jenkins securely creates and transfers a temporary .env file with secrets to the remote server for deployment, then deletes it locally for security.
