@@ -56,7 +56,7 @@ pipeline {
         stage('deploy') {
             steps {
                 script {
-                    echo 'Deploying Docker Compose file to EC2....'
+                    echo 'Deploying Docker Compose file to EC2...'
 
                     def ec2Instance = "ec2-user@13.60.20.176"
                     def shellCmd = "bash ./server-cmds.sh ${IMAGE_NAME}"
