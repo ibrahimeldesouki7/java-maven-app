@@ -66,10 +66,10 @@ pipeline {
                     withCredentials([string(credentialsId: 'POSTGRES_PASSWORD', variable: 'PG_PASS')]) {
 
                         // Write a secure .env file dynamically
-                        writeFile file: '.env', text: """
+                        writeFile file: '.env', text: '''
                             IMAGE=${IMAGE_NAME}
                             POSTGRES_PASSWORD=${PG_PASS}
-                            """
+                            '''
 
                         sshagent(['ec2-server-key']) {
                             // Copy files to the EC2 instance
@@ -93,16 +93,21 @@ pipeline {
                 script {
                     withCredentials([usernamePassword(credentialsId: 'GitLab-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
                         sh '''
-                           git config --global user.email "jenkins@example.com"
-                           git config --global user.name "jenkins"
-                           git status
-                           git branch
-                           git checkout ${BRANCH_NAME} || git checkout -b ${BRANCH_NAME} origin/${BRANCH_NAME}
-                           git pull origin ${BRANCH_NAME} --rebase
-                           git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
-                           git add .
-                           git commit -m "ci: version bump" || echo "No changes to commit"
-                           git push origin HEAD:${BRANCH_NAME}
+                            git config --global user.email "jenkins@example.com"
+                            git config --global user.name "jenkins"
+                            git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
+
+                            # Try to check out the real branch. If dirty, stash first.
+                            git stash
+                            git fetch origin
+                            git checkout -B ${BRANCH_NAME} origin/${BRANCH_NAME}
+                            git stash pop || echo "No stash to pop or nothing to apply"
+
+                            # Now changes are back, and we're on the correct branch.
+                            git add .
+                            git commit -m "ci: version bump" || echo "No changes to commit"
+                            git pull --rebase origin ${BRANCH_NAME}
+                            git push origin ${BRANCH_NAME}
                         '''
                         // (|| git checkout -b ${BRANCH_NAME} origin/${BRANCH_NAME}") This ensures that even if the pipeline starts in a detached state, we go back to the correct working branch
                         // (|| echo "No changes to commit") let Jenkins skip if there's nothing to commit
