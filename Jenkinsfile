@@ -9,7 +9,7 @@ pipeline {
 //         DOCKER_REPO_SERVER = '851725619424.dkr.ecr.eu-north-1.amazonaws.com'
 //         DOCKER_REPO = "${DOCKER_REPO_SERVER}/my-app"
 //     }
-//     stages {
+    stages {
 //         stage ('increment version') {
 //             steps {
 //                 script {
@@ -39,7 +39,7 @@ pipeline {
 //                         sh "docker build -t ${DOCKER_REPO}:${IMAGE_NAME} ."
 //                         sh "echo $PASS | docker login -u $USER --password-stdin ${DOCKER_REPO_SERVER}"
 //                         sh "docker push ${DOCKER_REPO}:${IMAGE_NAME}"
-                    }
+//                     }
                 }
             }
         }
