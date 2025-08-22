@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Config
+preferences: {}
+clusters:
+  - name: my-cluster
+    cluster:
+      server: https://764F10DACEF43F2DC703AAA06E713ECD.gr7.eu-central-1.eks.amazonaws.com
+      certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURCVENDQWUyZ0F3SUJBZ0lJZFg5bUlobHNDR3d3RFFZSktvWklodmNOQVFFTEJRQXdGVEVUTUJFR0ExVUUKQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TlRBNE1qSXhPRE0yTURKYUZ3MHpOVEE0TWpBeE9EUXhNREphTUJVeApFekFSQmdOVkJBTVRDbXQxWW1WeWJtVjBaWE13Z2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLCkFvSUJBUURYNG12Y1R5SlJ6ZTk2SDd0Ni9CbHJTR2RaRUJNODZ1d2lwTFB2SDc3ejBzR2QxalRRb3J6VytxNHEKeFJjaHZGL3NURkdLZCs0QUJIR3BhN050V2tLc2R5QXVBbURJUlpOMlBmcGdsQWJIanRsV3NienZoc2dzUnBXZgpHMGN2WDd5T0thZ1BpVUNta1Z1aGZvQ3lKaW9MaXU1OGF1L1hjNUNPSllxMWE0bzkvR1VyRFY2YnNnRklyMUhFCm05L0ZKcWo1amRUeWt0ZUhEdUhYcnJyWFZPVTVTN2MrU1R6djcvdldmVlVHSnBUQzRTbDVvVXE3YXZNcDZXNEUKNnMweG04QkovTjJqL3JoNUxLK1BjVVN4QWd1Sjk4a25hQTNmQmlOcHA0OFAxU1hXSDZXbFNjbjJHVDhTZWJXMAplYlEwWjYzK3NMQktOYU11b0huY0Z1RjFYV1QvQWdNQkFBR2pXVEJYTUE0R0ExVWREd0VCL3dRRUF3SUNwREFQCkJnTlZIUk1CQWY4RUJUQURBUUgvTUIwR0ExVWREZ1FXQkJSOFBVZWtKbUR2aEU1L2ZMaTF5V0RxWHBpT3J6QVYKQmdOVkhSRUVEakFNZ2dwcmRXSmxjbTVsZEdWek1BMEdDU3FHU0liM0RRRUJDd1VBQTRJQkFRQU1jUFhnSFRKRgpYbDdFcllKcmxQUnZHUGtycGpuVEZUUHNCUTJTUDRQbFI2YzEwVENPYzZUSlFKaE1USmM5ZWlxRENSV3ZxWU1rCnZuTFJUUVA4aFhUUG9nODFtVE52VW1pQ2k5Ymt1elovVEhHWk1ZYUZuRDN0MlpuL3UvbFpERXk0Tnp2WWV1MDMKVWtVYTRqL2tidWRkVHQ4WEI2cGFxbzA2am9BQ2ZXZmtzTWVRYzkxK0tCbWozK3VmemVSZHgycC9XYjNnOUJTOApVUmRFcFNqVlV3VWtBcVRMZ2k5SkEzTm5sd2FGdDIzUmJsdmdFSU9Xek5NQW1lcGoxNHJzVEpGMTdDQUoxRzhJCjVsaFBQZkloclhPcVBPeFNQeTJTVnYxMWF2ZlIxRGJDaEZEKzFickYxMnI4ZDJGakhjTmZwck05aHpxMEhxMFcKaVJleEZJTWtBMVlWCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+contexts:
+  - name: my-context
+    context:
+      cluster: my-cluster
+      user: aws
+current-context: my-context
+users:
+  - name: aws
+    user:
+      exec:
+        apiVersion: client.authentication.k8s.io/v1beta1
+        command: aws
+        args:
+          - --region
+          - eu-central-1
+          - eks
+          - get-token
+          - --cluster-name
+          - eks-cluster-test
+          - --output
+          - json
+        env: null
+        interactiveMode: IfAvailable
+        provideClusterInfo: false
