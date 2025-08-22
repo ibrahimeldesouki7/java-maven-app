@@ -14,9 +14,6 @@ pipeline {
             steps {
                 script {
                    echo "incrementing the app version ..."
-//                   sh 'mvn build-helper:parse-version versions:set \
-//                       -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.nextIncrementalVersion} \
-//                       versions:commit'
 
                    def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
                    def version = matcher[0][1]
@@ -42,19 +39,12 @@ pipeline {
                         sh "docker build -t ${DOCKER_REPO}:${IMAGE_NAME} ."
                         sh "echo $PASS | docker login -u $USER --password-stdin ${DOCKER_REPO_SERVER}"
                         sh "docker push ${DOCKER_REPO}:${IMAGE_NAME}"
-                    //sh  "docker buildx build --output type=image,push=true,push-destination=itotti10/demo-app --tag itotti10/demo-app:1.5-SNAPSHOT ."
-                    // docker buildx build --output type=image -t $imageName:${script.TAG} .    (for building the docker images)
-                    // docker buildx build --output type=image -t itotti/trail:1.0.0-SNAPSHOT . (for example)
-                    // docker buildx build -t itotti10/demo-app:1.0.2-SNAPSHOT  --push .        (for building & pushing the Docker image)
-                    // docker buildx build --output type=image,push=true,push-destination=itotti10/demo-app --tag itotti10/demo-app:1.5-SNAPSHOT .
-                    // (for build & push in one buildx command) (but we should execute "docker login" command before that)
-                    // script.sh "docker build -t $imageName ."   (without buildx command)
                     }
                 }
             }
         }
 
-/*      stage("deploy") {
+        stage("deploy") {
             environment {
                 AWS_ACCESS_KEY_ID = credentials('jenkins-aws-access-key-id')
                 AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
@@ -68,7 +58,7 @@ pipeline {
                 }
             }
         }
-*/
+
         stage("commit version update") {
             steps {
                 script {
