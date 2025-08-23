@@ -9,7 +9,7 @@ pipeline {
 
     environment {
         AWS_REGION        = "eu-central-1"
-        DOCKER_REPO_SERVER = "851725619424.dkr.ecr.${AWS_REGION}.amazonaws.com"
+        DOCKER_REPO_SERVER = "851725619424.dkr.ecr.eu-central-1.amazonaws.com"
         DOCKER_REPO        = "${DOCKER_REPO_SERVER}/java-maven-app"
     }
 
@@ -47,7 +47,7 @@ pipeline {
 
                     withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'jenkins-aws-creds']]) {
                         sh """
-                            aws ecr get-login-password --region ${AWS_REGION} \
+                            aws ecr get-login-password --region eu-central-1 \
                               | docker login --username AWS --password-stdin ${DOCKER_REPO_SERVER}
 
                             docker build -t ${DOCKER_REPO}:${IMAGE_NAME} .
