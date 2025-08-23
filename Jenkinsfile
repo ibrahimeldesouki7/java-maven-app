@@ -9,7 +9,7 @@ pipeline {
 
     environment {
         AWS_REGION        = "eu-central-1"
-        DOCKER_REPO_SERVER = "851725619424.dkr.ecr.eu-central-1.amazonaws.com"
+        DOCKER_REPO_SERVER = "851725619424.dkr.ecr.${AWS_REGION}.amazonaws.com"
         DOCKER_REPO        = "${DOCKER_REPO_SERVER}/java-maven-app"
     }
 
@@ -47,7 +47,7 @@ pipeline {
 
                     withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'jenkins-aws-creds']]) {
                         sh """
-                            aws ecr get-login-password --region eu-central-1 \
+                            aws ecr get-login-password --region ${AWS_REGION} \
                               | docker login --username AWS --password-stdin ${DOCKER_REPO_SERVER}
 
                             docker build -t ${DOCKER_REPO}:${IMAGE_NAME} .
@@ -58,46 +58,20 @@ pipeline {
             }
         }
 
-//         stage('deploy') {
-//             environment {
-//                 AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
-//                 AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
-//                 APP_NAME              = 'java-maven-app'
-//             }
-//             steps {
-//                 script {
-//                     echo "Deploying image ${DOCKER_REPO}:${IMAGE_NAME}"
-//                     sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
-//                     sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
-//                 }
-//             }
-//         }
-
-            stage('deploy') {
-                environment {
-                    AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
-                    AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
-                    APP_NAME              = 'java-maven-app'
-                }
-                steps {
-                    script {
-                        echo "Deploying image ${DOCKER_REPO}:${IMAGE_NAME}"
-                        sh """
-                            export APP_NAME=${APP_NAME}
-                            export DOCKER_REPO=${DOCKER_REPO}
-                            export IMAGE_NAME=${IMAGE_NAME}
-                            envsubst < kubernetes/deployment.yaml > deployment-final.yaml
-                            cat deployment-final.yaml
-                            kubectl apply -f deployment-final.yaml
-
-                            envsubst < kubernetes/service.yaml > service-final.yaml
-                            cat service-final.yaml
-                            kubectl apply -f service-final.yaml
-                        """
-                    }
+        stage('deploy') {
+            environment {
+                AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
+                AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
+                APP_NAME              = 'java-maven-app'
+            }
+            steps {
+                script {
+                    echo "Deploying image ${DOCKER_REPO}:${IMAGE_NAME}"
+                    sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
+                    sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
                 }
             }
-
+        }
 
         stage('commit version update') {
             steps {
