@@ -5,7 +5,7 @@ metadata:
   labels:
     app: $APP_NAME
 spec:
-  replicas: 1
+  replicas: $REPLICAS
   selector:
     matchLabels:
       app: $APP_NAME
