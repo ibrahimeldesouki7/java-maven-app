@@ -76,28 +76,27 @@ pipeline {
             }
         }
 
-        stage('Deploy to EKS') {
+        stage('deploy') {
             environment {
                 AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
                 AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
-                AWS_DEFAULT_REGION    = 'eu-central-1'
                 APP_NAME              = 'java-maven-app'
             }
             steps {
                 script {
-                    echo "Deploying image ${DOCKER_REPO}:${IMAGE_NAME} to Kubernetes ..."
+                    echo "Cleaning up old Deployment / ReplicaSets if they exist ..."
+                    sh """
+                        kubectl delete deployment $APP_NAME --ignore-not-found
+                        kubectl get rs -o name | grep $APP_NAME | xargs -r kubectl delete
+                    """
 
-                    // Apply deployment and service YAML (optional if you want to patch only)
+                    echo "Deploying new image ${DOCKER_REPO}:${IMAGE_NAME} to Kubernetes ..."
                     sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
                     sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
 
-                    // Ensure the correct image is set
+                    echo "Ensuring correct image and pull secret ..."
                     sh "kubectl set image deployment/$APP_NAME $APP_NAME=${DOCKER_REPO}:${IMAGE_NAME}"
-
-                    // Patch imagePullSecrets in case it changed
                     sh "kubectl patch deployment $APP_NAME -p '{\"spec\":{\"template\":{\"spec\":{\"imagePullSecrets\":[{\"name\":\"aws-registry-key\"}]}}}}'"
-
-                    // Trigger rollout to apply changes immediately
                     sh "kubectl rollout restart deployment $APP_NAME"
                 }
             }
