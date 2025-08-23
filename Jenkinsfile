@@ -8,9 +8,10 @@ pipeline {
     }
 
     environment {
-        AWS_REGION        = "eu-central-1"
+        AWS_REGION         = "eu-central-1"
         DOCKER_REPO_SERVER = "851725619424.dkr.ecr.${AWS_REGION}.amazonaws.com"
         DOCKER_REPO        = "${DOCKER_REPO_SERVER}/java-maven-app"
+        APP_NAME           = "java-maven-app"
     }
 
     stages {
@@ -42,13 +43,12 @@ pipeline {
 
         stage('build image') {
             steps {
-                script {
-                    echo "building the docker image ..."
-
-                    withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'jenkins-aws-creds']]) {
+                withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'jenkins-aws-creds']]) {
+                    script {
+                        echo "Building and pushing Docker image ${DOCKER_REPO}:${IMAGE_NAME} ..."
                         sh """
                             aws ecr get-login-password --region ${AWS_REGION} \
-                              | docker login --username AWS --password-stdin ${DOCKER_REPO_SERVER}
+                                | docker login --username AWS --password-stdin ${DOCKER_REPO_SERVER}
 
                             docker build -t ${DOCKER_REPO}:${IMAGE_NAME} .
                             docker push ${DOCKER_REPO}:${IMAGE_NAME}
@@ -59,16 +59,15 @@ pipeline {
         }
 
         stage('deploy') {
-            environment {
-                AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
-                AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
-                APP_NAME              = 'java-maven-app'
-            }
             steps {
-                script {
-                    echo "Deploying image ${DOCKER_REPO}:${IMAGE_NAME}"
-                    sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
-                    sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
+                withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'jenkins-aws-creds']]) {
+                    script {
+                        echo "Deploying ${DOCKER_REPO}:${IMAGE_NAME} to Kubernetes ..."
+                        sh """
+                            # Substitute variables in Kubernetes YAMLs
+                            envsubst < kubernetes/deployment.yaml | kubectl apply -f -
+                            envsubst < kubernetes/service.yaml | kubectl apply -f -
+                        """
                 }
             }
         }
