@@ -58,20 +58,46 @@ pipeline {
             }
         }
 
-        stage('deploy') {
-            environment {
-                AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
-                AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
-                APP_NAME              = 'java-maven-app'
-            }
-            steps {
-                script {
-                    echo "Deploying image ${DOCKER_REPO}:${IMAGE_NAME}"
-                    sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
-                    sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
+//         stage('deploy') {
+//             environment {
+//                 AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
+//                 AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
+//                 APP_NAME              = 'java-maven-app'
+//             }
+//             steps {
+//                 script {
+//                     echo "Deploying image ${DOCKER_REPO}:${IMAGE_NAME}"
+//                     sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
+//                     sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
+//                 }
+//             }
+//         }
+
+            stage('deploy') {
+                environment {
+                    AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
+                    AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
+                    APP_NAME              = 'java-maven-app'
+                }
+                steps {
+                    script {
+                        echo "Deploying image ${DOCKER_REPO}:${IMAGE_NAME}"
+                        sh """
+                            export APP_NAME=${APP_NAME}
+                            export DOCKER_REPO=${DOCKER_REPO}
+                            export IMAGE_NAME=${IMAGE_NAME}
+                            envsubst < kubernetes/deployment.yaml > deployment-final.yaml
+                            cat deployment-final.yaml
+                            kubectl apply -f deployment-final.yaml
+
+                            envsubst < kubernetes/service.yaml > service-final.yaml
+                            cat service-final.yaml
+                            kubectl apply -f service-final.yaml
+                        """
+                    }
                 }
             }
-        }
+
 
         stage('commit version update') {
             steps {
