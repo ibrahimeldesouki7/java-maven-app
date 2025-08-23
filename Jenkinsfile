@@ -42,11 +42,9 @@ pipeline {
 //                     withCredentials([usernamePassword(credentialsId: 'ecr-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
 //                         sh "docker build -t ${DOCKER_REPO}:${IMAGE_NAME} ."
                     withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'jenkins-aws-creds']]) {
-                        sh """
-                              aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${DOCKER_REPO_SERVER}
-                              docker build -t ${DOCKER_REPO}:${IMAGE_NAME} .
-                              docker push ${DOCKER_REPO}:${IMAGE_NAME}
-                        """
+                        sh "aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${DOCKER_REPO_SERVER}"
+                        sh "docker build -t ${DOCKER_REPO}:${IMAGE_NAME} ."
+                        sh "docker push ${DOCKER_REPO}:${IMAGE_NAME}"
                     }
                 }
             }
@@ -57,8 +55,6 @@ pipeline {
                 AWS_ACCESS_KEY_ID = credentials('jenkins-aws-access-key-id')
                 AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
                 APP_NAME = 'java-maven-app'
-                DOCKER_REPO = "${DOCKER_REPO_SERVER}/java-maven-app"
-                IMAGE_NAME = "${env.IMAGE_NAME}"
             }
             steps {
                 script {
