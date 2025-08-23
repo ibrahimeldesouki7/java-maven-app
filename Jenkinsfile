@@ -68,6 +68,7 @@ pipeline {
                             envsubst < kubernetes/deployment.yaml | kubectl apply -f -
                             envsubst < kubernetes/service.yaml | kubectl apply -f -
                         """
+                    }
                 }
             }
         }
