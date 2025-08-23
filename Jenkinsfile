@@ -58,6 +58,19 @@ pipeline {
             }
         }
 
+        stage('Clean old deployment') {
+            steps {
+                script {
+                    echo "Deleting old Deployment if it exists ..."
+                    sh '''
+                        kubectl get deployment $APP_NAME && \
+                        kubectl delete deployment $APP_NAME || echo "No old deployment found"
+                    '''
+                }
+            }
+        }
+
+
         stage('deploy') {
             steps {
                 withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'jenkins-aws-creds']]) {
