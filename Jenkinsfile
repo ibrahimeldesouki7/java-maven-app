@@ -78,10 +78,10 @@ pipeline {
                             git config --global user.name "jenkins"
                             git checkout -B ${BRANCH_NAME}
                             git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
-                            git add pom.xml
+                            git add .
                             git commit -m "ci: version bump" || echo "No changes to commit"
-                            git pull --rebase origin k8s
-                            git push origin HEAD:k8s
+                            git pull --rebase origin ${BRANCH_NAME}
+                            git push origin HEAD:${BRANCH_NAME}
                         """
                     }
                 }
