@@ -76,17 +76,29 @@ pipeline {
             }
         }
 
-        stage('deploy') {
+        stage('Deploy to EKS') {
+            environment {
+                AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
+                AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
+                AWS_DEFAULT_REGION    = 'eu-central-1'
+                APP_NAME              = 'java-maven-app'
+            }
             steps {
-                withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'jenkins-aws-creds']]) {
-                    script {
-                        echo "Deploying ${DOCKER_REPO}:${IMAGE_NAME} to Kubernetes ..."
-                        sh """
-                            # Substitute variables in Kubernetes YAMLs
-                            envsubst < kubernetes/deployment.yaml | kubectl apply -f -
-                            envsubst < kubernetes/service.yaml | kubectl apply -f -
-                        """
-                    }
+                script {
+                    echo "Deploying image ${DOCKER_REPO}:${IMAGE_NAME} to Kubernetes ..."
+
+                    // Apply deployment and service YAML (optional if you want to patch only)
+                    sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
+                    sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
+
+                    // Ensure the correct image is set
+                    sh "kubectl set image deployment/$APP_NAME $APP_NAME=${DOCKER_REPO}:${IMAGE_NAME}"
+
+                    // Patch imagePullSecrets in case it changed
+                    sh "kubectl patch deployment $APP_NAME -p '{\"spec\":{\"template\":{\"spec\":{\"imagePullSecrets\":[{\"name\":\"aws-registry-key\"}]}}}}'"
+
+                    // Trigger rollout to apply changes immediately
+                    sh "kubectl rollout restart deployment $APP_NAME"
                 }
             }
         }
