@@ -57,6 +57,8 @@ pipeline {
                 AWS_ACCESS_KEY_ID = credentials('jenkins-aws-access-key-id')
                 AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
                 APP_NAME = 'java-maven-app'
+                DOCKER_REPO = "${DOCKER_REPO_SERVER}/java-maven-app"
+                IMAGE_NAME = "${env.IMAGE_NAME}"
             }
             steps {
                 script {
