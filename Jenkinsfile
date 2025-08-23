@@ -79,6 +79,7 @@ pipeline {
                             git checkout -B ${BRANCH_NAME}
                             git remote set-url origin https://\$USER:\$PASS@gitlab.com/group14822410/java-maven-app.git
                             git add pom.xml
+                            git pull --rebase origin k8s
                             git commit -m "ci: version bump" || echo "No changes to commit"
                             git push origin HEAD:k8s
                         """
