@@ -15,10 +15,10 @@ pipeline {
     }
 
     stages {
-        stage('increment version') {
+        stage('Increment version') {
             steps {
                 script {
-                    echo "incrementing the app version ..."
+                    echo "Incrementing the app version..."
                     sh '''
                         mvn build-helper:parse-version versions:set \
                           -DnewVersion=\\${parsedVersion.majorVersion}.\\${parsedVersion.minorVersion}.\\${parsedVersion.nextIncrementalVersion} \
@@ -32,20 +32,20 @@ pipeline {
             }
         }
 
-        stage('build app') {
+        stage('Build app') {
             steps {
                 script {
-                    echo "Building the Application ..."
+                    echo "Building the application..."
                     sh 'mvn clean package'
                 }
             }
         }
 
-        stage('build image') {
+        stage('Build & Push Docker Image') {
             steps {
                 withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'jenkins-aws-creds']]) {
                     script {
-                        echo "Building and pushing Docker image ${DOCKER_REPO}:${IMAGE_NAME} ..."
+                        echo "Building and pushing Docker image ${DOCKER_REPO}:${IMAGE_NAME}..."
                         sh """
                             aws ecr get-login-password --region ${AWS_REGION} \
                                 | docker login --username AWS --password-stdin ${DOCKER_REPO_SERVER}
@@ -58,51 +58,44 @@ pipeline {
             }
         }
 
-        stage('Clean old deployment') {
-            environment {
-                AWS_ACCESS_KEY_ID = credentials('jenkins-aws-access-key-id')
-                AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
-                AWS_DEFAULT_REGION = 'eu-central-1'
-                APP_NAME = 'java-maven-app'
-            }
-            steps {
-                script {
-                    echo "Deleting old Deployment if it exists ..."
-                    sh '''
-                        kubectl get deployment $APP_NAME && \
-                        kubectl delete deployment $APP_NAME || echo "No old deployment found"
-                    '''
-                }
-            }
-        }
-
-        stage('deploy') {
+        stage('Clean old Deployment & ReplicaSets') {
             environment {
                 AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
                 AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
-                APP_NAME              = 'java-maven-app'
+                AWS_DEFAULT_REGION    = "${AWS_REGION}"
             }
             steps {
                 script {
-                    echo "Cleaning up old Deployment / ReplicaSets if they exist ..."
+                    echo "Deleting old Deployment and ReplicaSets if they exist..."
                     sh """
-                        kubectl delete deployment $APP_NAME --ignore-not-found
-                        kubectl get rs -o name | grep $APP_NAME | xargs -r kubectl delete
+                        kubectl delete deployment ${APP_NAME} --ignore-not-found
+                        kubectl get rs -l app=${APP_NAME} -o name | xargs -r kubectl delete
                     """
-
-                    echo "Deploying new image ${DOCKER_REPO}:${IMAGE_NAME} to Kubernetes ..."
-                    sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
-                    sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
-
-                    echo "Ensuring correct image and pull secret ..."
-                    sh "kubectl set image deployment/$APP_NAME $APP_NAME=${DOCKER_REPO}:${IMAGE_NAME}"
-                    sh "kubectl patch deployment $APP_NAME -p '{\"spec\":{\"template\":{\"spec\":{\"imagePullSecrets\":[{\"name\":\"aws-registry-key\"}]}}}}'"
-                    sh "kubectl rollout restart deployment $APP_NAME"
                 }
             }
         }
 
-        stage('commit version update') {
+        stage('Deploy') {
+            environment {
+                AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
+                AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
+            }
+            steps {
+                script {
+                    echo "Deploying ${APP_NAME} with image ${DOCKER_REPO}:${IMAGE_NAME}..."
+                    // Apply YAML with environment variables substituted
+                    sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
+                    sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
+
+                    echo "Force correct image & imagePullSecret, then restart deployment..."
+                    sh "kubectl set image deployment/${APP_NAME} ${APP_NAME}=${DOCKER_REPO}:${IMAGE_NAME}"
+                    sh "kubectl patch deployment ${APP_NAME} -p '{\"spec\":{\"template\":{\"spec\":{\"imagePullSecrets\":[{\"name\":\"aws-registry-key\"}]}}}}'"
+                    sh "kubectl rollout restart deployment ${APP_NAME}"
+                }
+            }
+        }
+
+        stage('Commit version update') {
             steps {
                 script {
                     withCredentials([usernamePassword(credentialsId: 'gitlab-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
