@@ -62,7 +62,7 @@ pipeline {
             }
             steps {
                 script {
-                    echo "deploying the Docker image to EC2 ..."
+                    echo "Deploying image ${DOCKER_REPO}:${IMAGE_NAME}"
                     sh 'envsubst < kubernetes/deployment.yaml | kubectl apply -f -'
                     sh 'envsubst < kubernetes/service.yaml | kubectl apply -f -'
                 }
