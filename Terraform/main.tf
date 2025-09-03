@@ -35,19 +35,8 @@ resource "aws_internet_gateway" "myapp-igw" {
     }
 }
 
-data "aws_vpc" "vpc-rtb" {
-    tags = {
-        Name: aws_vpc.myapp-vpc.tags.Name
-    }
-}
-
-/*output "vpc_rtb" {
-    value = data.aws_vpc.vpc-rtb.main_route_table_id
-}
-*/
-
 resource "aws_default_route_table" "main-rtb" {
-    default_route_table_id = data.aws_vpc.vpc-rtb.main_route_table_id   # (we could use (resource "aws_vpc" "vpc-rtb" {}) directly )
+    default_route_table_id = aws_vpc.myapp-vpc.default_route_table_id   # (we could use (resource "aws_vpc" "vpc-rtb" {}) directly )
     route {
         cidr_block = "0.0.0.0/0"
         gateway_id = aws_internet_gateway.myapp-igw.id
@@ -83,39 +72,19 @@ resource "aws_default_security_group" "default-sg" {
     }
 }
 
-/* or we could use  
-cidr_block        = cidrsubnet(data.aws_vpc.existing-vpc.cidr_block, 4, 1)
-cidrsubnet: This is a (Terraform function) used to calculate a subnet address within a larger CIDR block.
-4: This argument specifies the number of bits to be used for the subnet mask. A value of 4 translates to a /28 subnet mask, leaving 14 addressable hosts within the subnet (2^14 - 2)
-1: This argument defines the offset within the VPC's CIDR block for creating the subnet. A value of 1 indicates the first available subnet address within the larger CIDR block.
-
-output "dev-vpc-id" {
-    value = aws_vpc.myapp-vpc.id
-}
-
-output "dev-subnet-id" {
-    value = aws_subnet.myapp-subnet-1.id
-}
-*/
-
 data "aws_ami" "latest-linux-image" {
     most_recent = true
     owners = ["amazon"]
     filter {
         name = "name"
-        values = ["amzn2-ami-kernel-5.10-hvm-*-x86_64-gp2"]
+        values = [var.image_name]
     }
     filter {
-        name = "virtualization-type"
+        name = "virtualization"
         values = ["hvm"]
     }
 }
-/*
-resource "aws_key_pair" "ssh-key" {
-    key_name = "server-key"
-    public_key = file(var.public_key_location)
-}
-*/
+
 resource "aws_instance" "myapp-server" {
     ami = data.aws_ami.latest-linux-image.id
     instance_type = var.instance_type
@@ -123,7 +92,7 @@ resource "aws_instance" "myapp-server" {
     vpc_security_group_ids = [aws_default_security_group.default-sg.id]
     availability_zone = var.avail_zone
     associate_public_ip_address = true
-    key_name = "myapp-key-pair"
+    key_name = "frank-ssh-key"
     user_data = file("entry-script.sh")
     tags = {
         Name = "${var.env_prefix}-server"
@@ -136,10 +105,6 @@ output "aws_ami_id" {
 
 output "ec2_public_ip" {
     value = aws_instance.myapp-server.public_ip
-}
-
-output "vpc_id" {
-    value = aws_vpc.myapp-vpc.id
 }
 
 
