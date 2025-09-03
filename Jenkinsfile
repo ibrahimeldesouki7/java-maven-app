@@ -50,7 +50,7 @@ pipeline {
         }
         stage('Deploy') {
             environment {
-                DOCKER_CREDS = credentials('docker-hub-repo')
+                DOCKER_CREDS = credentials('docker-hub-cred')
             }
             steps {
                 echo "Waiting for EC2 instance to initialize..."
