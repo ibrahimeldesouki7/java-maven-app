@@ -14,6 +14,8 @@ pipeline {
     }
     environment {
         IMAGE_NAME = "itotti10/demo-app:${env.BUILD_NUMBER}"
+        AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
+        AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
     }
     stages {
         stage('Build App') {
@@ -31,8 +33,6 @@ pipeline {
         }
         stage('Provision Server') {
             environment {
-                AWS_ACCESS_KEY_ID     = credentials('jenkins-aws-access-key-id')
-                AWS_SECRET_ACCESS_KEY = credentials('jenkins-aws-secret-access-key')
                 TF_VAR_env_prefix     = 'test'
             }
             steps {
@@ -92,13 +92,8 @@ pipeline {
         failure {
             echo "Pipeline failed, cleaning up Terraform resources..."
             dir('Terraform') {
-                withEnv([
-                    "AWS_ACCESS_KEY_ID=${env.AWS_ACCESS_KEY_ID}",
-                    "AWS_SECRET_ACCESS_KEY=${env.AWS_SECRET_ACCESS_KEY}"
-                ]) {
                     sh 'terraform init -reconfigure'
                     sh 'terraform destroy --auto-approve || true'
-                }
             }
         }
     }
