@@ -70,7 +70,10 @@ pipeline {
 
                     sshagent(['server-ssh-key']) {
                         // Add server fingerprint to known_hosts (instead of disabling host key checking)
-                        sh "ssh-keyscan -H ${env.EC2_PUBLIC_IP} >> ~/.ssh/known_hosts"
+                        sh """
+                            mkdir -p ~/.ssh
+                            ssh-keyscan -H ${env.EC2_PUBLIC_IP} >> ~/.ssh/known_hosts
+                        """
 
                         sh "scp .env server-cmds.sh docker-compose.yaml ${ec2Instance}:/home/ec2-user"
                         sh "ssh ${ec2Instance} 'bash ./server-cmds.sh'"
