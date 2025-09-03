@@ -37,8 +37,8 @@ pipeline {
             }
             steps {
                 dir('Terraform') {
-                    sh "terraform init"
-                    sh "terraform apply --auto-approve"
+                    sh 'terraform init -reconfigure'
+                    sh 'terraform apply --auto-approve'
                     script {
                         env.EC2_PUBLIC_IP = sh(
                             script: "terraform output -raw ec2_public_ip",
@@ -96,7 +96,8 @@ pipeline {
                     "AWS_ACCESS_KEY_ID=${env.AWS_ACCESS_KEY_ID}",
                     "AWS_SECRET_ACCESS_KEY=${env.AWS_SECRET_ACCESS_KEY}"
                 ]) {
-                    sh "terraform destroy --auto-approve || true"
+                    sh 'terraform init -reconfigure'
+                    sh 'terraform destroy --auto-approve || true'
                 }
             }
         }
