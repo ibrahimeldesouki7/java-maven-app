@@ -89,7 +89,12 @@ pipeline {
         failure {
             echo "Pipeline failed, cleaning up Terraform resources..."
             dir('Terraform') {
-                sh "terraform destroy --auto-approve || true"
+                withEnv([
+                    "AWS_ACCESS_KEY_ID=${env.AWS_ACCESS_KEY_ID}",
+                    "AWS_SECRET_ACCESS_KEY=${env.AWS_SECRET_ACCESS_KEY}"
+                ]) {
+                    sh "terraform destroy --auto-approve || true"
+                }
             }
         }
     }
