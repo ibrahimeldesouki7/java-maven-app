@@ -1,2 +1,12 @@
 .idea/*
-.vscode
+.vscode/*
+
+#Local .terraform directory
+Terraform/.terraform/*
+
+#tf state files
+Terraform/*.tfstate
+Terraform/*.tfstate.*
+
+#tf variable files, may include sensitive data
+Terraform/*.tfvars
