@@ -79,10 +79,6 @@ data "aws_ami" "latest-linux-image" {
         name = "name"
         values = [var.image_name]
     }
-    filter {
-        name = "virtualization"
-        values = ["hvm"]
-    }
 }
 
 resource "aws_instance" "myapp-server" {
