@@ -31,5 +31,5 @@ variable jenkins_ip {
 }
 
 variable image_name {
-  default = ["al2023-ami-*-x86_64"]
+  default = "al2023-ami-*-x86_64"
 }
