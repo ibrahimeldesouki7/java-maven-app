@@ -1,8 +1,8 @@
 #!/usr/bin/env groovy
 
-library identifier: 'jenkins-shared-library@master', retriever: modernSCM(
+library identifier: 'jenkins_sha_library_for_TF_project@main', retriever: modernSCM(
     [$class: 'GitSCMSource',
-     remote: 'https://gitlab.com/group14822410/jenkins-shared-library.git',
+     remote: 'https://gitlab.com/group14822410/jenkins_sha_library_for_tf_project.git',
      credentialsId: 'gitlab-credentials'
     ]
 )
