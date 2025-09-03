@@ -37,7 +37,7 @@ pipeline {
             }
             steps {
                 dir('Terraform') {
-                    sh 'terraform init -reconfigure'
+                    sh 'terraform init'
                     sh 'terraform apply --auto-approve'
                     script {
                         env.EC2_PUBLIC_IP = sh(
@@ -92,7 +92,7 @@ pipeline {
         failure {
             echo "Pipeline failed, cleaning up Terraform resources..."
             dir('Terraform') {
-                    sh 'terraform init -reconfigure'
+                    sh 'terraform init'
                     sh 'terraform destroy --auto-approve || true'
             }
         }
