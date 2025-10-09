@@ -11,15 +11,16 @@ pipeline {
                     string(credentialsId: 'aws_access_key_id', variable: 'AWS_ACCESS_KEY_ID'),
                     string(credentialsId: 'aws_secret_access_key', variable: 'AWS_SECRET_ACCESS_KEY')
                 ]) {
-                    // Create the credentials file remotely
-                    sh """
-                    ssh -o StrictHostKeyChecking=no \$REMOTE_USER@${ANSIBLE_SERVER} 'mkdir -p ~/.aws && chmod 700 ~/.aws'
-                    
-                    ssh -o StrictHostKeyChecking=no \$REMOTE_USER@${ANSIBLE_SERVER} "echo '[default]' > ~/.aws/credentials"
-                    ssh -o StrictHostKeyChecking=no \$REMOTE_USER@${ANSIBLE_SERVER} "echo 'aws_access_key_id=\$AWS_ACCESS_KEY_ID' >> ~/.aws/credentials"
-                    ssh -o StrictHostKeyChecking=no \$REMOTE_USER@${ANSIBLE_SERVER} "echo 'aws_secret_access_key=\$AWS_SECRET_ACCESS_KEY' >> ~/.aws/credentials"
-                    ssh -o StrictHostKeyChecking=no \$REMOTE_USER@${ANSIBLE_SERVER} "chmod 600 ~/.aws/credentials"
-                    """
+                    sshagent(['ansible_server_key']) {
+                        sh """
+                        ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${ANSIBLE_SERVER} 'mkdir -p ~/.aws && chmod 700 ~/.aws'
+                
+                        ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${ANSIBLE_SERVER} "echo '[default]' > ~/.aws/credentials"
+                        ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${ANSIBLE_SERVER} "echo 'aws_access_key_id=${AWS_ACCESS_KEY_ID}' >> ~/.aws/credentials"
+                        ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${ANSIBLE_SERVER} "echo 'aws_secret_access_key=${AWS_SECRET_ACCESS_KEY}' >> ~/.aws/credentials"
+                        ssh -o StrictHostKeyChecking=no ${REMOTE_USER}@${ANSIBLE_SERVER} "chmod 600 ~/.aws/credentials"
+                        """
+                    }
                 }
             }
         }
