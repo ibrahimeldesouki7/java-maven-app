@@ -38,7 +38,7 @@
 #         state: started
 
 - name: Install Docker
-  hosts: aws_ec2
+  hosts: instance_type_t3_micro
   become: true
   tasks:
     # - name: Install python3
