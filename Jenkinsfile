@@ -1,9 +1,28 @@
 pipeline {
     agent any
     environment {
+        REMOTE_USER = "ubuntu"
         ANSIBLE_SERVER = "54.93.247.81"
     }
     stages {
+        stage('Create AWS credentials file on remote') {
+            steps {
+                withCredentials([
+                    string(credentialsId: 'AWS_ACCESS_KEY_ID', variable: 'AWS_ACCESS_KEY_ID'),
+                    string(credentialsId: 'AWS_SECRET_KEY', variable: 'AWS_SECRET_ACCESS_KEY')
+                ]) {
+                    // Create the credentials file remotely
+                    sh """
+                    ssh -o StrictHostKeyChecking=no \$REMOTE_USER@${ANSIBLE_SERVER} 'mkdir -p ~/.aws && chmod 700 ~/.aws'
+                    
+                    ssh -o StrictHostKeyChecking=no \$REMOTE_USER@${ANSIBLE_SERVER} "echo '[default]' > ~/.aws/credentials"
+                    ssh -o StrictHostKeyChecking=no \$REMOTE_USER@${ANSIBLE_SERVER} "echo 'aws_access_key_id=\$AWS_ACCESS_KEY_ID' >> ~/.aws/credentials"
+                    ssh -o StrictHostKeyChecking=no \$REMOTE_USER@${ANSIBLE_SERVER} "echo 'aws_secret_access_key=\$AWS_SECRET_ACCESS_KEY' >> ~/.aws/credentials"
+                    ssh -o StrictHostKeyChecking=no \$REMOTE_USER@${ANSIBLE_SERVER} "chmod 600 ~/.aws/credentials"
+                    """
+                }
+            }
+        }
         stage("copy files to ansible server") {
             steps {
                 script {
