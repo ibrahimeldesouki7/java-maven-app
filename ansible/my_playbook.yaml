@@ -1,38 +1,76 @@
-- name: Install docker
-  hosts: aws_ec2
-  become: yes
-  tasks:
-    - name: Check if Docker is installed
-      command: docker --version
-      register: docker_installed
-      ignore_errors: true
-    - name: Check if Docker-compose is installed
-      command: docker --version
-      register: docker_compose_installed
-      ignore_errors: true
+# - name: Install docker
+#   hosts: aws_ec2
+#   become: yes
+#   tasks:
+#     - name: Check if Docker is installed
+#       command: docker --version
+#       register: docker_installed
+#       ignore_errors: true
+#     - name: Check if Docker-compose is installed
+#       command: docker --version
+#       register: docker_compose_installed
+#       ignore_errors: true
 
-    - name: Install docker
-#      vars:
-#        ansible_python_interpreter: /usr/bin/python 
-      yum:
+#     - name: Install docker
+# #      vars:
+# #        ansible_python_interpreter: /usr/bin/python 
+#       yum:
+#         name: docker
+#         state: present
+#         update_cache: true
+#       when: docker_installed.rc != 0  # Only run if the command to check Docker version fails (if return code (rc) is not 0, indicating that Docker is not yet installed.)
+#     - name: Install Docker-compose
+#       ansible.builtin.get_url:
+#         url: https://github.com/docker/compose/releases/download/1.27.4/docker-compose-Linux-{{lookup('pipe', 'uname -m')}}
+#         dest: /usr/local/bin/docker-compose
+#         mode: +x
+#       when: docker_compose_installed.rc != 0
+#     - name: install docker python module, urllib3 package
+#       pip:
+#         name:
+#           - docker
+#           - urllib3==1.26.6  # using (urllib3 version 1.26.6), ensure that the (Docker SDK) has a compatible version of the (urllib3 library)
+#           - docker-compose
+#         state: present
+#     - name: Start docker daemon
+#       systemd:
+#         name: docker
+#         state: started
+
+- name: Install Docker
+  hosts: aws_ec2
+  become: true
+  tasks:
+    # - name: Install python3
+    #   yum:
+    #     name: python3
+    #     update_cache: yes
+    #     state: present
+    - name: Install Docker
+      dnf:
         name: docker
+        update_cache: yes
         state: present
-        update_cache: true
-      when: docker_installed.rc != 0  # Only run if the command to check Docker version fails (if return code (rc) is not 0, indicating that Docker is not yet installed.)
-    - name: Install Docker-compose
-      ansible.builtin.get_url:
-        url: https://github.com/docker/compose/releases/download/1.27.4/docker-compose-Linux-{{lookup('pipe', 'uname -m')}}
-        dest: /usr/local/bin/docker-compose
-        mode: +x
-      when: docker_compose_installed.rc != 0
-    - name: install docker python module, urllib3 package
-      pip:
-        name:
-          - docker
-          - urllib3==1.26.6  # using (urllib3 version 1.26.6), ensure that the (Docker SDK) has a compatible version of the (urllib3 library)
-          - docker-compose
-        state: present
-    - name: Start docker daemon
+    # - name: Install Docker-compose
+    #   get_url:
+    #     url: https://github.com/docker/compose/releases/download/v2.39.4/docker-compose-linux-{{lookup('pipe', 'uname -m')}}
+    #     dest: /usr/local/bin/docker-compose
+    #     mode: +x
+    - name: Create Docker CLI plugin directory (system-wide)
+      file:
+        path: /usr/local/lib/docker/cli-plugins
+        state: directory
+        mode: '0755'
+
+    - name: Download Docker Compose v2 binary
+      get_url:
+        url: https://github.com/docker/compose/releases/download/v2.24.6/docker-compose-linux-{{ ansible_architecture }}
+        dest: /usr/local/lib/docker/cli-plugins/docker-compose
+        mode: '0755'
+
+    - name: Enable and Start the docker daemon
       systemd:
         name: docker
         state: started
+        enabled: yes
+   
