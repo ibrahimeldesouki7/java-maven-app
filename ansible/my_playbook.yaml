@@ -40,6 +40,7 @@
 - name: Install Docker
   hosts: aws_ec2
   become: true
+  gather_facts: False
   tasks:
     # - name: Install python3
     #   yum:
