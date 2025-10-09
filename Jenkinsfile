@@ -1,7 +1,7 @@
 pipeline {
     agent any
     environment {
-        ANSIBLE_SERVER = "35.180.67.125"
+        ANSIBLE_SERVER = "54.93.247.81"
     }
     stages {
         stage("copy files to ansible server") {
@@ -9,9 +9,9 @@ pipeline {
                 script {
                     echo "copying all necessary files to ansible control node"
                     sshagent(['ansible_server_key']) {
-                        sh "scp -o StrictHostKeyChecking=no ansible/* ec2-user@${ANSIBLE_SERVER}:/home/ec2-user"
-                        withCredentials([sshUserPrivateKey(credentialsId: 'ansible_server_key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
-                            sh 'scp $keyfile ec2-user@$ANSIBLE_SERVER:/home/ec2-user/ssh-key.pem'
+                        sh 'scp -o StrictHostKeyChecking=no ansible/* ubuntu@$ANSIBLE_SERVER:/home/ubuntu'
+                        withCredentials([sshUserPrivateKey(credentialsId: 'ec2_server_key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
+                            sh 'scp $keyfile ubuntu@$ANSIBLE_SERVER:/home/ubuntu/ssh-key.pem'
                         }
                     }
                 }
