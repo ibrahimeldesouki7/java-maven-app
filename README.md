@@ -32,7 +32,7 @@ A production-grade **Spring Boot** web application and end-to-end **DevOps refer
 
 ## 📖 Overview
 
-**`05.java-maven-app`** demonstrates a complete enterprise software delivery lifecycle:
+**`java-maven-app`** demonstrates a complete enterprise software delivery lifecycle:
 
 - **Continuous Integration**: Automated compilation, JUnit test execution, and semantic version bumps via Jenkins.
 - **Containerization**: Lightweight Alpine JRE Docker images and multi-container Docker Compose definitions.
@@ -145,7 +145,7 @@ This repository organizes distinct DevOps practices and architectural patterns a
 ## 📂 Project Directory Structure
 
 ```plaintext
-05.java-maven-app/
+java-maven-app/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/example/Application.java    # Spring Boot application entry & status endpoint
